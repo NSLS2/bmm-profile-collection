@@ -216,9 +216,6 @@ def sead(inifile=None, force=False, **kwargs):
         (p, f) = scan_metadata(inifile=inifile, **kwargs)
         if not any(p):          # scan_metadata returned having printed an error message
             return(yield from null())
-        #if not os.path.isdir(p['folder']):
-        #    error_msg('\n%s is not a folder\n' % p['folder'])
-        #    return(yield from null())
 
         ## --*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--
         ## close the shutter if requested
@@ -370,7 +367,7 @@ def sead(inifile=None, force=False, **kwargs):
         try:
             flush_tiled()
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain (local message, BMM/timescan.py, sead): {e}')
         kafka.message({'seadxdi': True, 'uid' : seaduid, 'filename': outfile})
         kafka.message({'dossier' : 'set',
                        'rid'     : rid,

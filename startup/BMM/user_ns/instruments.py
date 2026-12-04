@@ -412,7 +412,7 @@ if WITH_RADIOLOGICAL:
         whisper('Set U standard location')
     except Exception as E:
         #print(E)
-        error_msg('Unable to read U reference configuration from INI file')
+        warning_msg('Unable to read U reference configuration from INI file')
         pass
     try:
         technicium = profile_configuration['experiments']['tc_ref'].split()
@@ -423,7 +423,7 @@ if WITH_RADIOLOGICAL:
         whisper('Set Tc standard location')
     except Exception as E:
         #print(E)
-        error_msg('Unable to read Tc reference configuration from INI file')
+        warning_msg('Unable to read Tc reference configuration from INI file')
         pass
     try:
         thorium = profile_configuration['experiments']['th_ref'].split()
@@ -434,7 +434,7 @@ if WITH_RADIOLOGICAL:
         whisper('Set Th standard location')
     except Exception as E:
         #print(E)
-        error_msg('Unable to read Th reference configuration from INI file')
+        warning_msg('Unable to read Th reference configuration from INI file')
         pass
 
 

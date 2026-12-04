@@ -47,7 +47,8 @@ def calibrate_low_end(mono='111', focus=False):
     BMMuser, shb = user_ns['BMMuser'], user_ns['shb']
     (ok, text) = suspenders.clear_to_start()
     if ok is False:
-        error_msg('\n'+text) + bold_msg('Quitting macro....\n')
+        error_msg('\n'+text)
+        bold_msg('Quitting calibration....\n')
         return(yield from null())
     
     BMM_log_info('Beginning low end calibration macro')
@@ -133,7 +134,8 @@ def calibrate_high_end(mono='111', focus=False):
     BMMuser, shb = user_ns['BMMuser'], user_ns['shb']
     (ok, text) = suspenders.clear_to_start()
     if ok is False:
-        error_msg('\n'+text) + bold_msg('Quitting macro....\n')
+        error_msg('\n'+text)
+        bold_msg('Quitting calibration....\n')
         return(yield from null())
     
     BMM_log_info('Beginning high end calibration macro')
@@ -213,7 +215,7 @@ def calibrate(focus=False):
     def cleanup_plan():
         yield from resting_state_plan()
     if type(focus) is not bool:
-        error_msg('The argument for calibrate is a boolean -- True means to use focused beam, False is default.')
+        error_msg('The argument for calibrate() is a boolean -- True means to use focused beam, False is default.')
         return()
     yield from finalize_wrapper(main_plan(), cleanup_plan())    
 

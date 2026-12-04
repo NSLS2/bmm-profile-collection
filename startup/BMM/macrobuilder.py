@@ -149,7 +149,7 @@ class BMMMacroBuilder():
         if spreadsheet is None:
             spreadsheet = present_options('xlsx')
         if spreadsheet is None:
-            error_msg('No spreadsheet specified!')
+            error_msg('No spreadsheet specified for macrobuilder')
             return None
         if spreadsheet[-5:] != '.xlsx':
             spreadsheet = spreadsheet+'.xlsx'
@@ -231,7 +231,8 @@ class BMMMacroBuilder():
         
         isok, explanation, reference = self.read_spreadsheet()
         if isok is False:
-            print('\n' + error_msg(explanation))
+            print()
+            error_msg(explanation))
             print(f'See: {reference}')
             return None
         self.write_macro()
@@ -292,10 +293,10 @@ class BMMMacroBuilder():
 
     def check_spinner(self, value):
         if type(value)is not int:
-            error_msg(f"Spinner number must be an integer between 1 and 8. You said {value}")
+            alert_msg(f"Spinner number must be an integer between 1 and 8. You said {value}")
             return False
         if value <1 or value > 8:
-            error_msg(f"Spinner number must be an integer between 1 and 8. You said {value}")
+            alert_msg(f"Spinner number must be an integer between 1 and 8. You said {value}")
             return False
         return True 
     
@@ -307,13 +308,13 @@ class BMMMacroBuilder():
             if motor in user_ns:
                 motor = user_ns[motor]
             else:
-                error_msg(f'"{motor}" is not a valid motor name.')
+                alert_msg(f'"{motor}" is not a valid motor name.')
                 return False
         if value > motor.limits[1]:
-            error_msg(f"A requested {motor.name} position ({value}) is greater than the high limit ({motor.limits[1]})")
+            alert_msg(f"A requested {motor.name} position ({value}) is greater than the high limit ({motor.limits[1]})")
             return False
         if value < motor.limits[0]:
-            error_msg(f"A requested {motor.name} position ({value}) is less than the low limit ({motor.limits[0]})")
+            alert_msg(f"A requested {motor.name} position ({value}) is less than the low limit ({motor.limits[0]})")
             return False
         return True 
 
@@ -325,10 +326,10 @@ class BMMMacroBuilder():
         if 'lakeshore' in stage.name.lower():
             name, units = 'Displex', 'K'
         if value > stage.limits[1]:
-            error_msg(f"A requested {name} temperature ({value}{units}) is greater than the high limit ({stage.limits[1]}{units})")
+            alert_msg(f"A requested {name} temperature ({value}{units}) is greater than the high limit ({stage.limits[1]}{units})")
             return False
         if value < stage.limits[0]:
-            error_msg(f"A requested {name} temperature ({value}{units}) is less than the low limit ({stage.limits[0]}{units})")
+            alert_msg(f"A requested {name} temperature ({value}{units}) is less than the low limit ({stage.limits[0]}{units})")
             return False
         return True
 
@@ -419,7 +420,7 @@ class BMMMacroBuilder():
         #     default['e0'] = edge_energy(default['element'], default['edge'])
 
         if unrecoverable:
-            error_msg(message)
+            alert_msg(message)
             default = None
         return default
 
@@ -484,8 +485,9 @@ class BMMMacroBuilder():
             (grid, inttime, time, delta) = conventional_grid(bounds=float_or_string(b), steps=float_or_string(s), times=float_or_string(t), element=el, edge=ed) #, e0=e0)
             if any(it > 20 for it in inttime):
                 isok = False
-                text = error_msg('\tYour scan asks for an integration time greater than 20 seconds, which the ion chamber electrometer cannot accommodate.')
-                explanation += bold_msg(f'\nrow {count}, sample {self.measurements[-1]["filename"]}:\n') + text
+                print(explanation)
+                bold_msg(f'\nrow {count}, sample {self.measurements[-1]["filename"]}:\n')
+                alert_msg('\tYour scan asks for an integration time greater than 20 seconds, which the ion chamber electrometer cannot accommodate.')
                 
             
                 
@@ -679,7 +681,7 @@ class BMMMacroBuilder():
         #     default['experimenters'] = self.ws['E1'].value  # top line of xlsx file
         default = self.ini_sanity(default)
         if default is None:
-            error_msg(f'Could not interpret {self.source} as a wheel macro.')
+            alert_msg(f'Could not interpret {self.source} as a wheel macro.')
             return
         #import pprint
         #pprint.pprint(default)

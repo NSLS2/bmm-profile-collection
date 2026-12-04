@@ -296,10 +296,10 @@ def raster(inifile=None, **kwargs):
 
 
         if inifile is None:
-            error_msg('\nNo inifile specified\n')
+            error_msg('\nNo inifile specified for raster scan\n')
             return(yield from null())
         if not os.path.isfile(inifile):
-            error_msg('\ninifile does not exist\n')
+            error_msg(f'\n(inifile} does not exist for raster scan\n')
             return(yield from null())
 
         kafka.close_plots()
@@ -447,7 +447,7 @@ def raster(inifile=None, **kwargs):
         try:
             flush_tiled()
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain (local message, BMM/raster.py, raster): {e}')
         kafka.message({'raster': True, 'uid': uid})
 
         kafka.message({'dossier' : 'set',
@@ -477,7 +477,7 @@ def raster(inifile=None, **kwargs):
             try:
                 htmlout = dossier.raster_dossier()
             except Exception as E:
-                error_msg('Failed to write dossier.  Here is the exception message:')
+                alert_msg('Failed to write dossier.  Here is the exception message:')
                 print(E)
                 htmlout, prjout, pngout = None, None, None
             if htmlout is not None:

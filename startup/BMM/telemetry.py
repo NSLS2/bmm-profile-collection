@@ -18,8 +18,9 @@ except ImportError:
         return False
 
 
-from databroker import catalog
+#from databroker import catalog
 from databroker.queries import TimeRange
+from BMM.user_ns.base import bmm_catalog
 
 
 class BMMTelemetry():
@@ -37,8 +38,8 @@ class BMMTelemetry():
         self.json        = os.path.join(self.folder, 'telemetry.json')
         self.bc          = None
         if not is_re_worker_active():
-            self.bc      = catalog['bmm']
-        self._start_date = '2023-09-01'
+            self.bc      = bmm_catalog # catalog['bmm']
+        self._start_date = '2026-02-01' # '2023-09-01'
         self.reliability = 10
         self.beamdump    = 3
         ###                         k-edges               l-edges
@@ -81,23 +82,30 @@ class BMMTelemetry():
             return 0
         net_time, between_time, xrf_time = 0,0,0
         try:
-            web  = self.bc[snapshots['webcam_uid']].metadata
-            ana  = self.bc[snapshots['anacam_uid']].metadata
-            usb1 = self.bc[snapshots['usbcam1_uid']].metadata
-            usb2 = self.bc[snapshots['usbcam2_uid']].metadata
-            net_time = (web['stop']['time'] - web['start']['time']) +\
-                (ana['stop']['time']  - ana['start']['time']) +\
-                (usb1['stop']['time'] - usb1['start']['time']) +\
-                (usb2['stop']['time'] - usb2['start']['time'])
-            between_time = (ana['start']['time'] - web['stop']['time']) +\
-                (usb1['start']['time'] - ana['stop']['time']) +\
-                (usb2['start']['time'] - usb1['stop']['time'])
-            if 'xrf_uid' in snapshots:
-                xrf = self.bc[snapshots['xrf_uid']].metadata
-                xrf_time = (xrf['stop']['time'] - xrf['start']['time']) + (web['start']['time'] - xrf['stop']['time'])
-            self.seen[snapshots['webcam_uid']] = 1
+            web = self.bc[snapshots['webcam_uid']].metadata
+            net_time += web['stop']['time'] - web['start']['time']
         except:
             pass
+
+        try:
+            cam8  = self.bc[snapshots['cam8_uid']].metadata
+            net_time += cam8['stop']['time'] - cam8['start']['time']
+            #between_time += cam8['start']['time'] - web['stop']['time']
+        except:
+            pass
+
+        try:
+            cam9  = self.bc[snapshots['cam9_uid']].metadata
+            net_time += cam9['stop']['time'] - cam9['start']['time']
+            #between_time += cam9['start']['time'] - cam8['stop']['time']
+        except:
+            pass
+        if 'xrf_uid' in snapshots:
+            try:
+                xrf = self.bc[snapshots['xrf_uid']].metadata
+                xrf_time = (xrf['stop']['time'] - xrf['start']['time']) + (web['start']['time'] - xrf['stop']['time'])
+            except:
+                pass
         #print(net_time, between_time)
         return(net_time + between_time, xrf_time)
         
@@ -152,11 +160,11 @@ class BMMTelemetry():
         elapsed_time(start)
         ## return means and standard deviations
         return({'count'     : count,
-                'ratio'     : [ratio.mean(), ratio.std()],
-                'difference': [difference.mean(), difference.std()],
-                'dpp'       : [dpp.mean(), dpp.std(), dpp.max(), dpp.min()],
-                'visual'    : [visual.mean(), visual.std(), len(visual)],
-                'xrf'       : [xrf.mean(), xrf.std(), len(xrf)],
+                'ratio'     : [float(ratio.mean()), float(ratio.std())],
+                'difference': [float(difference.mean()), float(difference.std())],
+                'dpp'       : [float(dpp.mean()), float(dpp.std()), float(dpp.max()), float(dpp.min())],
+                'visual'    : [float(visual.mean()), float(visual.std()), len(visual)],
+                'xrf'       : [float(xrf.mean()), float(xrf.std()), len(xrf)],
             })
     
 

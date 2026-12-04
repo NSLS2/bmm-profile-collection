@@ -2,7 +2,7 @@
 import os, json, socket, uuid
 import asyncio
 
-from bmm_tools.tools.messages import whisper, error_msg
+from bmm_tools.tools.messages import whisper, error_msg, alert_msg
 
 from BMM.functions import run_report
 from BMM.user_ns.base import RE, profile_configuration
@@ -35,8 +35,8 @@ if profile_configuration['services']['proposal_folders_available']:
     with_cam8   = profile_configuration['cameras']['cam8']   # True
     with_cam9   = profile_configuration['cameras']['cam9']   # True
 else:
-    cprint('[red1]\t\tProposal folders unavailable[/red1]')
-    cprint('[red1]\t\tDisabling all cameras[/red1]')
+    alert_msg('\t\tProposal folders unavailable')
+    alert_msg('\t\tDisabling all cameras')
     with_anacam = False
     with_cam1   = False
     with_cam2   = False
@@ -178,21 +178,21 @@ except Exception as E:
 # rules were temporarily blocking access to black box quadems.  This
 # test + the try-except block above keep things operating correctly
 # even if the quadem is completely absent.
-from BMM.workspace import wa, TAB
+from BMM.workspace import waput, TAB
 freakout = 0
 if profile_configuration['electrometers']['quadem'] is True and quadem1 is None:
     freakout = 1
 if freakout == 1:
-    error_msg(f'{TAB}*** Uh oh!  You have configured the quadem incorrectly.')
-    print(f'{TAB}    You currently have electrometers.quadem set to True in')
-    print(f'{TAB}    the BMM_configuration.ini file, but the QuadEM')
-    print(f'{TAB}    could not be instatiated.')
-    print('')
-    print(f'{TAB}    You need to either diagnose the problem with the QuadEM or')
-    print(f'{TAB}    set electrometers.quadem to False ... then restart bsui\n')
-    whisper(f'{TAB}    (Now issuing a command that will fail and return to the command line.)\n')
+    error_msg(f'''{TAB}*** Uh oh!  You have configured the quadem incorrectly.')
+{TAB}    You currently have electrometers.quadem set to True in
+{TAB}    the BMM_configuration.ini file, but the QuadEM
+{TAB}    could not be instatiated.
+
+{TAB}    You need to either diagnose the problem with the QuadEM or
+{TAB}    set electrometers.quadem to False ... then restart bsui\n''')
+    ##whisper(f'{TAB}    (Now issuing a command that will fail and return to the command line.)\n')
     ## the next line is intended to trigger an immediate error and return to the IPython command line
-    wa.put(1)
+    waput()
 
     
 

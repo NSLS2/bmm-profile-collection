@@ -149,7 +149,7 @@ class GlancingAngle(Device):
             warning_msg('The spinners are currently disabled.  do "ga.spin = True" to re-enable.')
             return
         if not self.valid(number):
-            error_msg('The fans are numbered from 1 to 8')
+            alert_msg('The fans are numbered from 1 to 8')
             return
         this = getattr(self, f'spinner{number}')
         this.put(1)
@@ -159,7 +159,7 @@ class GlancingAngle(Device):
             self.alloff()
             return
         if not self.valid(number):
-            error_msg('The fans are numbered from 1 to 8')
+            alert_msg('The fans are numbered from 1 to 8')
             return
         this = getattr(self, f'spinner{number}')
         this.put(0)
@@ -181,7 +181,7 @@ class GlancingAngle(Device):
         '''Rotate to the specified spinner. Turn off all other spinners.  Turn
         on the specified spinner.'''
         if not self.valid(number):
-            error_msg('The fans are numbered from 1 to 8')
+            alert_msg('The fans are numbered from 1 to 8')
             yield from null()
             return
         yield from self.alloff_plan()
@@ -210,7 +210,7 @@ class GlancingAngle(Device):
         try:
             flush_tiled()  # make the just-acquired run visible in Tiled for the consumer
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain (local message, BMM/glancing_angle.py, align_pitch): {e}')
         kafka.message({'peakfit'    : True,
                        'uid'        : uid,
                        'motor_name' : motor.name,
@@ -265,7 +265,7 @@ class GlancingAngle(Device):
         try:
             flush_tiled()  # make the just-acquired run visible in Tiled for the consumer
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain (local message, BMM/glancing_angle.py, align_linear): {e}')
         kafka.message({'stepfit'    : True,
                        'uid'        : uid,
                        'motor_name' : motor.name,
@@ -277,7 +277,7 @@ class GlancingAngle(Device):
             # the uid of the alignment scan is already in scope; do not read
             # the (possibly lagging) catalog to recover it
             error_msg(f'Failed to retrieve result of step fit to alignment in {motor.name}.')
-            error_msg(f'To investigate the cause, Bruce will need this UID: {uid}.')
+            error_msg(f'This is the UID of this scan: {uid}.')
             whisper('This first thing you should try is to simply rerun the auto_align() plan,')
             whisper('the problem might have been a failure to retrieve the result of the fit.')
             return
@@ -330,7 +330,7 @@ class GlancingAngle(Device):
         try:
             flush_tiled()  # make the just-acquired run visible in Tiled for the consumer
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain (local message, BMM/glancing_angle.py, align_fluo): {e}')
         kafka.message({'peakfit'    : True,
                        'uid'        : uid,
                        'motor_name' : motor.name,

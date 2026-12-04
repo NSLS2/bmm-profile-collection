@@ -174,7 +174,7 @@ def examine_fmbo_motor_group(motor_group, TAB='\t\t\t\t'):
         elif any(x in m.name for x in ('filter', 'fs', 'bpm', 'foils')):
             whisper(f'{TAB}{m.name} is not homed, but that\'s probably OK.')
         else:
-            error_msg(f'{TAB}{m.name} is not homed.')
+            alert_msg(f'{TAB}{m.name} is not homed.')
 
 def examine_xafs_motor_group(motor_group, TAB='\t\t\t\t'):
     CHECK = '\u2714'

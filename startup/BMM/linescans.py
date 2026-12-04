@@ -690,7 +690,7 @@ def hcenter(start=-1, stop=1, nsteps=41, move=False, force=False, choice='peak')
                            'detector' : 'I0',
                            'fluo_detector': None,})
             #uid = yield from rel_scan([*ION_CHAMBERS], motor, start, stop, nsteps, md={**xdi, 'plan_name' : f'rel_scan linescan {motor.name} I0'})
-            uid = yield from scan([*ION_CHAMBERS], motor, 1.0, 2.2, 25, md={**xdi, 'plan_name' : f'rel_scan linescan {motor.name} I0'})
+            uid = yield from rel_scan([*ION_CHAMBERS], motor, -1.5, 1.5, 31, md={**xdi, 'plan_name' : f'rel_scan linescan {motor.name} I0'})
             kafka.message({'linescan': 'stop',})
             
             user_ns['RE'].msg_hook = BMM_msg_hook
@@ -1149,11 +1149,11 @@ def linescan(detector, axis, start, stop, nsteps, dopluck=True, force=False, sta
 
         current = thismotor.position
         if current+start < thismotor.limits[0]:
-            error_msg(f'These scan parameters will take {thismotor.name} outside it\'s lower limit of {thismotor.limits[0]}')
+            error_msg(f'These scan parameters ({start=}) will take {thismotor.name} outside it\'s lower limit of {thismotor.limits[0]}')
             whisper(f'(starting position = {thismotor.position})')
             return(yield from null())
         if current+stop > thismotor.limits[1]:
-            error_msg(f'These scan parameters will take {thismotor.name} outside it\'s upper limit of {thismotor.limits[1]}')
+            error_msg(f'These scan parameters ({stop=}) will take {thismotor.name} outside it\'s upper limit of {thismotor.limits[1]}')
             whisper(f'(starting position = {thismotor.position})')
             return(yield from null())
 
@@ -1161,7 +1161,7 @@ def linescan(detector, axis, start, stop, nsteps, dopluck=True, force=False, sta
 
         # sanity checks on detector
         if detector not in ('It', 'If', 'I0', 'Iy', 'Pips', 'Diode', 'Ir', 'Both', 'Bicron', 'Ic0', 'Ic1', 'Xs', 'Xs1', 'Xs4', 'Xs7', 'Pilatus', 'Eiger', 'Dante'):
-            error_msg('\n*** %s is not a linescan measurement (%s)\n' %
+            error_msg('\n*** %s is not a linescan detector (%s)\n' %
                       (detector, 'it, if, i0, iy, pips, diode, ir, both, bicron, Ic0, Ic1, xs, xs1, xs4, xs7, pilatus, eiger, dante'))
             yield from null()
             return
@@ -1263,9 +1263,11 @@ def linescan(detector, axis, start, stop, nsteps, dopluck=True, force=False, sta
         def scan_xafs_motor(dets, motor, start, stop, nsteps):
             xdi = fetch_XDI_for_linescan()
             uid = yield from rel_scan(dets, motor, start, stop, nsteps, md={**xdi, **md, 'plan_name' : f'rel_scan linescan {motor.name} {detector}'})
+            #print('innermost ', uid)
             return uid
 
         thisuid = yield from scan_xafs_motor(dets, thismotor, start, stop, nsteps)
+        #print('main plan ', thisuid)
         kafka.message({'linescan': 'stop',})
         
         BMM_log_info(f'linescan: {line1}\tuid = {thisuid}')
@@ -1286,7 +1288,7 @@ def linescan(detector, axis, start, stop, nsteps, dopluck=True, force=False, sta
      position = {user_ns["BMMuser"].mouse_click}
 
 ''')
-
+        return(thisuid)
     
     def cleanup_plan():
         yield from resting_state_plan()
@@ -1304,8 +1306,9 @@ def linescan(detector, axis, start, stop, nsteps, dopluck=True, force=False, sta
     ######################################################################
     thisuid = None
     user_ns['RE'].msg_hook = None
-    yield from finalize_wrapper(main_plan(detector, axis, start, stop, nsteps, dopluck, force, stack, md), cleanup_plan())
+    thisuid = yield from finalize_wrapper(main_plan(detector, axis, start, stop, nsteps, dopluck, force, stack, md), cleanup_plan())
     user_ns['RE'].msg_hook = BMM_msg_hook
+    #print('outermost ', thisuid)
     return thisuid
 
 

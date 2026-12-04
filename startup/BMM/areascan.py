@@ -102,11 +102,11 @@ def areascan(detector,
 
         current_slow = slow.position
         if current_slow+startslow < slow.limits[0]:
-            error_msg(f'These scan parameters will take {slow.name} outside it\'s lower limit of {slow.limits[0]}')
+            error_msg(f'These scan parameters ({startslow=}) will take {slow.name} outside it\'s lower limit of {slow.limits[0]}')
             whisper(f'(starting position = {slow.position})')
             return(yield from null())
         if current_slow+stopslow > slow.limits[1]:
-            error_msg(f'These scan parameters will take {slow.name} outside it\'s upper limit of {slow.limits[1]}')
+            error_msg(f'These scan parameters ({stopslow=})will take {slow.name} outside it\'s upper limit of {slow.limits[1]}')
             whisper(f'(starting position = {slow.position})')
             return(yield from null())
 
@@ -124,11 +124,11 @@ def areascan(detector,
 
         current_fast = fast.position
         if current_fast+startfast < fast.limits[0]:
-            error_msg(f'These scan parameters will take {fast.name} outside it\'s lower limit of {fast.limits[0]}')
+            error_msg(f'These scan parameters ({startfast=}) will take {fast.name} outside it\'s lower limit of {fast.limits[0]}')
             whisper(f'(starting position = {fast.position})')
             return(yield from null())
         if current_fast+stopfast > fast.limits[1]:
-            error_msg(f'These scan parameters will take {fast.name} outside it\'s upper limit of {fast.limits[1]}')
+            error_msg(f'These scan parameters ({stopfast=}) will take {fast.name} outside it\'s upper limit of {fast.limits[1]}')
             whisper(f'(starting position = {fast.position})')
             return(yield from null())
             

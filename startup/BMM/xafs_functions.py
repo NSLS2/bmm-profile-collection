@@ -25,14 +25,14 @@ def sanitize_step_scan_parameters(bounds, steps, times):
     # bounds is one longer than steps/times, length of steps = length of times #
     ############################################################################
     if (len(bounds) - len(steps)) != 1:
-        error_msg('\nbounds must have one more item than steps\n')
-        error_msg('\tbounds = "%s"\n' % ' '.join(map(str, bounds)))
-        error_msg('\tsteps = "%s"\n'  % ' '.join(map(str, steps)))
+        alert_msg('\nbounds must have one more item than steps\n')
+        alert_msg('\tbounds = "%s"\n' % ' '.join(map(str, bounds)))
+        alert_msg('\tsteps = "%s"\n'  % ' '.join(map(str, steps)))
         problem = True
     if (len(bounds) - len(times)) != 1:
-        error_msg('\nbounds must have one more item than times\n')
-        error_msg('\tbounds = "%s"\n' % ' '.join(map(str, bounds)))
-        error_msg('\ttimes = "%s"\n'  % ' '.join(map(str, times)))
+        alert_msg('\nbounds must have one more item than times\n')
+        alert_msg('\tbounds = "%s"\n' % ' '.join(map(str, bounds)))
+        alert_msg('\ttimes = "%s"\n'  % ' '.join(map(str, times)))
         problem = True
 
     ############################
@@ -41,14 +41,14 @@ def sanitize_step_scan_parameters(bounds, steps, times):
     for b in bounds:
         if not isfloat(b) and b[-1:].lower() == 'k':
             if not isfloat(b[:-1]):
-                error_msg('\n%s is not a valid scan boundary value\n' % b)
+                alert_msg('\n%s is not a valid scan boundary value\n' % b)
                 problem = True
         elif not isfloat(b):
-            error_msg('\n%s is not a valid scan boundary value\n' % b)
+            alert_msg('\n%s is not a valid scan boundary value\n' % b)
             problem = True
 
         if not isfloat(b) and b[:1] == '-' and b[-1:].lower() == 'k':
-            error_msg('\nNegative bounds must be energy-valued, not k-valued (%s)\n' % b) 
+            alert_msg('\nNegative bounds must be energy-valued, not k-valued (%s)\n' % b) 
             problem = True
                
     #############################
@@ -57,22 +57,22 @@ def sanitize_step_scan_parameters(bounds, steps, times):
     for s in steps:
         if not isfloat(s) and s[-1:].lower() == 'k':
             if not isfloat(s[:-1]):
-                error_msg('\n%s is not a valid scan step size value\n' % s)
+                alert_msg('\n%s is not a valid scan step size value\n' % s)
                 problem = True
             elif float(s[:-1]) < 0:
-                error_msg('\nStep sizes cannot be negative (%s)\n' % s)
+                alert_msg('\nStep sizes cannot be negative (%s)\n' % s)
                 problem = True
         elif not isfloat(s):
-            error_msg('\n%s is not a valid scan step size value\n' % s)
+            alert_msg('\n%s is not a valid scan step size value\n' % s)
             problem = True
 
         if isfloat(s) and float(s) < 0:
-            error_msg('\nStep sizes cannot be negative (%s)\n' % s)
+            alert_msg('\nStep sizes cannot be negative (%s)\n' % s)
             problem = True
         elif isfloat(s) and float(s) <= 0.09:
-            warning_msg('\n%s is a very small step size!\n' % s)
+            alert_msg('\n%s is a very small step size!\n' % s)
         elif not isfloat(s) and s[-1:].lower() == 'k' and isfloat(s[-1:]) and float(s[:-1]) < 0.01:
-            warning_msg('\n%s is a very small step size!\n' % s)
+            alert_msg('\n%s is a very small step size!\n' % s)
             
                 
     ####################################
@@ -81,22 +81,22 @@ def sanitize_step_scan_parameters(bounds, steps, times):
     for t in times:
         if not isfloat(t) and t[-1:].lower() == 'k':
             if not isfloat(t[:-1]):
-                error_msg('\n%s is not a valid integration time value\n' % t)
+                alert_msg('\n%s is not a valid integration time value\n' % t)
                 problem = True
             elif float(t[:-1]) < 0:
-                error_msg('\nIntegration times cannot be negative (%s)\n' % t)
+                alert_msg('\nIntegration times cannot be negative (%s)\n' % t)
                 problem = True
         elif not isfloat(t):
-            error_msg('\n%s is not a valid integration time value\n' % t)
+            alert_msg('\n%s is not a valid integration time value\n' % t)
             problem = True
 
         if isfloat(t) and float(t) < 0:
-            error_msg('\nIntegration times cannot be negative (%s)\n' % t)
+            alert_msg('\nIntegration times cannot be negative (%s)\n' % t)
             problem = True
         elif isfloat(t) and float(t) <= 0.1:
-            warning_msg('\n%s is a very short integration time!\n' % t)
+            alert_msg('\n%s is a very short integration time!\n' % t)
         elif not isfloat(t) and t[-1:].lower() == 'k' and isfloat(t[-1:]) and float(t[:-1]) < 0.05:
-            warning_msg('\n%s is a very short integration time!\n' % t)
+            alert_msg('\n%s is a very short integration time!\n' % t)
 
     
             
@@ -275,7 +275,7 @@ def xrfat(uid, energy=-1, xrffile=None, add=True, only=None, xmax=1500):
             xrffile = xrffile + '.xrf'
             xrffile = os.path.join(user_ns['BMMuser'].folder, 'XRF', xrffile)
         if os.path.isfile(xrffile):
-            warning_msg(f'{xrffile} already exists.  The plot will be shown, but the file will not be written.')
+            alert_msg(f'{xrffile} already exists.  The plot will be shown, but the file will not be written.')
             xrffile = None
     kafka.message({'xrfat': 'start',
                    'uid' : uid,

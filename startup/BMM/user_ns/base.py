@@ -115,7 +115,7 @@ else:
 # JSON-lines log and document-summary files for the log collector, written to
 # $BLUESKY_JSON_LOG_DIR (default /var/log/bluesky); warns and skips them if that
 # directory is not writable.  ipython is not passed: it would reset ip.log to INFO.
-nslsii.configure_bluesky_json_logging(RE=RE)
+nslsii.configure_bluesky_json_logging(RE=RE, extra_loggers=['bmm_tools'])
 
 RE.unsubscribe(0)  # remove databroker, which was subscribed first by configure_base
 

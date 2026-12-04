@@ -47,7 +47,7 @@ try:
     with open(slack_secret, "r") as f:
         default_slack_channel = f.read().replace('\n','')
 except:
-    print(error_msg('\t\t\tslack_secret file not found!'))
+    error_msg('\t\t\tslack_secret file not found!')
 #-------------------------------------------------------------------
 
 

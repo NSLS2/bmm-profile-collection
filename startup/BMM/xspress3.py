@@ -544,7 +544,7 @@ class BMMXspress3DetectorBase(Xspress3Trigger, Xspress3Detector):
         if doplot:
             self.plot(add=True, uid=uid)
         if user_ns['shb'].state.get() == 1:
-            error_msg('\n *** Shutter B is closed.')
+            alert_msg('\n *** Shutter B is closed.')
 
     def hinted_roi(self):
         try:

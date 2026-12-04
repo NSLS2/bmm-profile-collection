@@ -22,7 +22,7 @@ from BMM.wheel         import show_reference_wheel
 from BMM.modes         import change_mode, get_mode, pds_motors_ready, MODEDATA
 from BMM.linescans     import rocking_curve, slit_height, mirror_pitch, wiggle_bct, hcenter, dcmroll
 from BMM.resting_state import resting_state_plan
-from BMM.workspace     import rkvs, wa
+from BMM.workspace     import rkvs, waput
 
 from bmm_tools.tools.periodictable import edge_energy, Z_number, element_symbol
 
@@ -339,7 +339,7 @@ def change_edge(el, focus=False, edge='K', energy=None, slits=False, mirror=True
             
         (ok, text) = suspenders.clear_to_start()
         if ok is False:
-            cprint(f'\n[red1]{text}[/red1]\n[yellow2]Quitting change_edge() plan....[/yellow2]\n')
+            alert_msg(f'\n{text}\n[yellow2]Quitting change_edge() plan....[/yellow2]\n')
             yield from null()
             freakout = 1
 
@@ -360,7 +360,7 @@ Maybe the beam has dumped, maybe there is a motor controller problem.  Check scr
             cprint('[yellow3]change_edge() happening during an automation scan sequence.[/yellow3]\n')
             cprint('[grey58]Hopefully there are screen messages that give a clue for what happened....\n\n[/grey58]')
             ## the next line is intended to trigger an immediate error and return to the IPython command line
-            wa.put(1)
+            waput()
             
             
 
@@ -368,7 +368,7 @@ Maybe the beam has dumped, maybe there is a motor controller problem.  Check scr
             energy = edge_energy(el,edge)
 
         if energy is None:
-            error_msg('\nEither %s or %s is not a valid symbol\n' % (el, edge))
+            error_msg('\nEither %s or %s is not a valid symbol for an element and edge\n' % (el, edge))
             yield from null()
             return
         if energy > 23500:
@@ -537,7 +537,7 @@ Maybe the beam has dumped, maybe there is a motor controller problem.  Check scr
             faulted_axes = False
             for m in dcm_axes:
                 if m.amfe.get() or m.amfae.get():
-                    #error_msg("%-12s : %s / %s" % (m.name, m.amfe.enum_strs[m.amfe.get()], m.amfae.enum_strs[m.amfae.get()]))
+                    #alert_msg("%-12s : %s / %s" % (m.name, m.amfe.enum_strs[m.amfe.get()], m.amfae.enum_strs[m.amfae.get()]))
                     faulted_axes = True
             if faulted_axes is True:
                 user_ns['ks'].cycle('dcm')

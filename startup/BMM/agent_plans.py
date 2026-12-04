@@ -9,6 +9,9 @@ from BMM.user_ns.base import profile_configuration, startup_dir
 from BMM.user_ns.instruments import slits3
 from BMM.user_ns.motors import xafs_det
 
+from bmm_tools.tools.messages import alert_msg, whisper
+
+
 __all__ = ["agent_driven_nap", "agent_move_and_measure"]
 
 bmm_redis = profile_configuration['services']['bmm_redis']
@@ -382,10 +385,10 @@ def CMS_driven_measurement(composition=None, distance=None, time=None, scantype=
 
 
     if is_re_worker_active() is False:
-        cprint('\n[red1]CMS_driven_measurement() should not be called from bsui.[/red1]')
-        cprint('This plan is to be run [yellow2]only[/yellow2] by the queueserver\n')
-        cprint('You probably mean to use [deep_pink4]populate_overnight_CMS_driven_experiments()[/deep_pink4]')
-        cprint('[grey42]Not RE(populate_overnight_CMS_driven_experiments()), i.e. not through run engine![/grey42]\n')
+        alert_msg('\nCMS_driven_measurement() should not be called from bsui.')
+        alert_msg('This plan is to be run [yellow2]only[/yellow2] by the queueserver\n')
+        alert_msg('You probably mean to use [deep_pink4]populate_overnight_CMS_driven_experiments()[/deep_pink4]')
+        whisper('Not RE(populate_overnight_CMS_driven_experiments()), i.e. not through run engine!\n')
         yield from null()
         return
         

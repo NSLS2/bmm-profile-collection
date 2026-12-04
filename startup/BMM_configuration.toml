@@ -73,7 +73,7 @@ dante_description       = "set true to enable Dante readout at xf06bm-edxd1 as a
 anacam                  = false
 anacam_description      = "set to true to record analog pinhole camera  <good night, old friend>"
 
-cam8                    = false
+cam8                    = true
 cam8_description        = "set to true to record Mako cam8"
 
 cam9                    = true
@@ -101,10 +101,10 @@ usb2_description        = "set to true to record USB camera 2 (usb cameras are d
 
 ## special configuration as required for particular user experiments
 [experiments]
-lakeshore                  = true
+lakeshore                  = false
 lakeshore_description      = "LakeShore 331 for use with Displex cryostat, typically offline when not in use"
 
-linkam                     = true
+linkam                     = false
 linkam_description         = "Linkam T96 controller, typically online even when not in use"
 
 enclosure                  = false

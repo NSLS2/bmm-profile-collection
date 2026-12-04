@@ -101,7 +101,7 @@ def pds_motors_ready():
     count = 0
     for m in mcs8_motors:
         if m.amfe.get() or m.amfae.get():
-            error_msg("%-12s : %s / %s" % (m.name, m.amfe.enum_strs[m.amfe.get()], m.amfae.enum_strs[m.amfae.get()]))
+            alert_msg("%-12s : %s / %s" % (m.name, m.amfe.enum_strs[m.amfe.get()], m.amfae.enum_strs[m.amfae.get()]))
             count += 1
         else:
             pass
@@ -181,10 +181,10 @@ def verify_limits(targets):
           motorname = targets[2*i].name
           value = targets[2*i+1]
           if value < motor.limits[0]:
-               error_msg(f'Target value for {motorname} ({value}) is outside the lower limit of {motor.limits[0]}')
+               alert_msg(f'Target value for {motorname} ({value}) is outside the lower limit of {motor.limits[0]}')
                is_ok = False
           if value > motor.limits[1]:
-               error_msg(f'Target value for {motorname} ({value}) is outside the upper limit of {motor.limits[1]}')
+               alert_msg(f'Target value for {motorname} ({value}) is outside the upper limit of {motor.limits[1]}')
                is_ok = False
      return is_ok
      

@@ -65,6 +65,9 @@ def rkvs_keys(printed=True):
 CHECK = '\u2714'
 TAB   = '\t\t\t'
 wa    = EpicsSignalRO('XF:06BM-CT{}Prmt:RemoteExp-Sel', name='write_access')
+def waput:
+    error_msg('The next action is an attempt to write to a read-only PV.  It will fail, triggering an error.  This is being done intentionally in order to return to the command line immediately.  Please interpret the following error message in this context.')
+    wa.put(1)
 
 def initialize_workspace():
     '''Perform a series of checks to see if the workspace on this computer
@@ -119,14 +122,14 @@ def check_workstation_access():
         print(f'{TAB}    then restart bsui')
         print(f'{TAB}    (Now issuing a command that will fail and return to the command line.)')
         ## the next line is intended to trigger an immediate error and return to the IPython command line
-        wa.put(1)
+        waput()
     else:
         print(f'{TAB}Channel access enabled: {CHECK}')
         
 def check_lan():
     freakout = 0
     #for host in ('ioc2', 'disp1'):
-    for host in ('ioc2',):
+    for host in ('ioc2', 'inst-ioc1', 'det-ioc1', 'cam-ioc1'):
         response = os.system(f"ping -q -c 1 xf06bm-{host} > /dev/null")
         if response != 0:
             error_msg(f'{TAB}*** Uh oh!  xf06bm-{host} is not responding to a ping!')
@@ -137,7 +140,7 @@ def check_lan():
         print(f'{TAB}    Consult the DSSI support team for help.')
         print(f'{TAB}    (Now issuing a command that will fail and return to the command line.)')
         ## the next line is intended to trigger an immediate error and return to the IPython command line
-        wa.put(1)
+        waput()
     else:
         print(f'{TAB}Servers on LAN are accessible: {CHECK}')
         
@@ -188,11 +191,11 @@ def initialize_lustre():
     if os.path.ismount(LUSTRE_ROOT_BMM):
         print(f'{TAB}Found Lustre mount point: {CHECK}')
     else:
-        error_msg(f'{TAB}*** Uh oh! Lustre is not mounted!')
+        error_msg(f'{TAB}*** Uh oh! {LUSTRE_ROOT_BMM} is not mounted!')
         print(f'{TAB}    Consult the DSSI support team for help.')
         print(f'{TAB}    (Now issuing a command that will fail and return to the command line.)')
         ## the next line is intended to trigger an immediate error and return to the IPython command line
-        wa.put(1)
+        waput()
 
 
 
@@ -223,12 +226,11 @@ def initialize_redis():
         print(f'{TAB}Found Redis server: {CHECK}')
     else:
         error_msg(f'{TAB}*** Uh oh! Did not find redis server')
-        print(f'{TAB}    A beamline staff person needs to log onto xf06bm-ioc2:')
-        print(f'{TAB}       dzdo systemctl start redis')
-        print(f'{TAB}    then restart bsui')
+        print(f'{TAB}    Contact DSSI support teasm to find out why redis service is')
+        print(f'{TAB}    unavailable then restart bsui')
         print(f'{TAB}    (Now issuing a command that will fail and return to the command line.)')
         ## the next line is intended to trigger an immediate error and return to the IPython command line
-        wa.put(1)
+        waput()
 
 
 def initialize_beamline_configuration():
@@ -255,21 +257,21 @@ def initialize_beamline_configuration():
     os.chdir(here)
 
 
-def initialize_ssh():
-    '''Check to see if xf06bm-ws3 has an authorized ssh key from this
-    computer.  If not, complain on screen.
+# def initialize_ssh():
+#     '''Check to see if xf06bm-ws3 has an authorized ssh key from this
+#     computer.  If not, complain on screen.
 
-    DEPRECATED
+#     DEPRECATED
 
-    '''
-    if 'xf06bm-ws3' in socket.gethostname():
-        print(f'{TAB}This is xf06bm-ws3, no ssh key needed: {CHECK}')
-        return
-    s = subprocess.run(['ssh', '-q', '-oBatchMode=yes', 'xf06bm@xf06bm-ws1', 'true'])
-    if s.returncode == 0:
-        print(f'{TAB}Key exists for xf06bm@xf06bm-ws3: {CHECK}')
-    else:
-        error_msg(f'{TAB}Key does not exist for xf06bm@xf06bm-ws1')
+#     '''
+#     if 'xf06bm-ws3' in socket.gethostname():
+#         print(f'{TAB}This is xf06bm-ws3, no ssh key needed: {CHECK}')
+#         return
+#     s = subprocess.run(['ssh', '-q', '-oBatchMode=yes', 'xf06bm@xf06bm-ws1', 'true'])
+#     if s.returncode == 0:
+#         print(f'{TAB}Key exists for xf06bm@xf06bm-ws3: {CHECK}')
+#     else:
+#         error_msg(f'{TAB}Key does not exist for xf06bm@xf06bm-ws1')
 
 
 def ping(host):

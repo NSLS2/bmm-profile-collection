@@ -37,8 +37,8 @@ if profile_configuration['miscellaneous']['set_desc_strings']:
     run_report('\t'+'setting motor description strings')
     set_desc_strings()
 
-run_report('\t'+'linescan, rocking curve, slit_height, mirror_pitch, find_slot, pluck')
-from BMM.linescans import linescan, pluck, rocking_curve, slit_height, mirror_pitch, ls2dat, find_slot, rectangle_scan, hcenter
+run_report('\t'+'linescan, rocking curve, slit_height, mirror_pitch, find_slot, hcenter, dcmroll, pluck')
+from BMM.linescans import linescan, pluck, rocking_curve, slit_height, mirror_pitch, ls2dat, find_slot, rectangle_scan, hcenter, dcmroll
 
 
 run_report('\t'+'support for wafer samples')
@@ -107,7 +107,7 @@ gawheel.initialize = '''samx, samy, samp = xafs_x.position, xafs_y.position, xaf
 # \_|  |_/\_| |_/\____/\_| \_|\___/  \____/ \___/ \___/\_____/___/ \____/\_| \_|\____/  #
 #########################################################################################
 
-run_report('\t\tspreadsheet/instrument support functions')
+run_report('\t\t\tspreadsheet and instrument support functions')
 from openpyxl import load_workbook
 
 def xlsx():
@@ -133,7 +133,7 @@ def xlsx():
     '''
     spreadsheet = present_options('xlsx')
     if spreadsheet is None:
-        error_msg('No spreadsheet specified!')
+        alert_msg('No spreadsheet specified!')
         return None
 
     wb = load_workbook(os.path.join(BMMuser.workspace, spreadsheet), read_only=True, data_only=True)
@@ -204,8 +204,8 @@ the templates folder of your data directory.
         refl.spreadsheet(spreadsheet, sheet)
     elif instrument.lower() == 'sample wheel':
         bold_msg('This is a single wheel spreadsheet')
-        error_msg('Single wheel spreadsheets have been retired.')
-        error_msg('Use a double wheel spreadsheet, instead.')
+        alert_msg('Single wheel spreadsheets have been retired.')
+        alert_msg('Use a double wheel spreadsheet, instead.')
     else:
         bold_msg('This is a double sample wheel spreadsheet')
         BMMuser.instrument = 'double wheel'
@@ -447,8 +447,7 @@ if profile_configuration['services']['proposal_folders_available']:
 run_report('\t'+'checking motor connections')
 from BMM.edge import all_connected
 if all_connected(True) is False:
-     error_msg('Ophyd connection failure (testing main PDS motors)')
-     error_msg('You likely have to restart bsui.')
+     error_msg('Ophyd connection failure (testing main PDS motors)\nYou likely have to restart bsui.')
 
 run_report('\t'+'data folders and logging')
 from BMM.user_ns.base import startup_dir
@@ -531,26 +530,24 @@ def examine_diagnostics():
             disconnected_msg(f'{TAB}{things[k][0]} is not connected.')
         elif user_ns[k].hocpl.get() == 1:
             if user_ns[k].position < things[k][1]-2: ## out of beam is 67
-                error_msg(f'{TAB}{things[k][0]} is not out of the beam.')
+                warning_msg(f'{TAB}{things[k][0]} is not out of the beam.')
             else:
                 print(f'{TAB}{things[k][0]} {CHECK}')
         elif 'filter' in k:
             whisper(f'{TAB}{things[k][0]} is not homed, but that\'s expected.')
         else:
             whisper(f'{TAB}{things[k][0]} is not homed (which is ok, BR 5/5/23).')
-            #error_msg(f'{TAB}{things[k][0]} is not homed.')
 
         
     if 'SynAxis' in f'{user_ns["dm3_bpm"]}':
         disconnected_msg(f'{TAB}DM3 BPM is not connected.')
     elif user_ns['dm3_foils'].hocpl.get() == 1:
         if abs(user_ns['dm3_bpm'].position - 5.51) > 2: ## out of beam is 5.5112
-            error_msg(f'{TAB}DM3 BPM is not out of the beam.')
+            warning_msg(f'{TAB}DM3 BPM is not out of the beam.')
         else:
             print(f'{TAB}DM3 BPM {CHECK}')
     else:
         whisper(f'{TAB}DM3 BPM is not homed (which is ok, BR 5/5/23).')
-        #error_msg(f'{TAB}DM3 BPM is not homed.')
 
             
 def check_for_synaxis():

@@ -5,6 +5,7 @@ user_ns = vars(user_ns_module)
 
 from BMM.user_ns.bmm    import BMMuser
 from BMM.user_ns.motors import dm1_filters1, dm1_filters2
+from bmm_tools.tools.messages import alert_msg
 
 
 class attenuator():
@@ -91,20 +92,20 @@ def set_filters(thickness=None, state=None):
         yield from mv(dm1_filters1, positions[4], dm1_filters2, positions[4])
         BMMuser.filter_state = 13
     else:
-        error_msg('Valid filter thicknesses are: ')
-        error_msg('    state  0: 0 μm')
-        error_msg('    state  1: 100 μm')
-        error_msg('    state  2: 200 μm')
-        error_msg('    state  3: 300 μm')
-        error_msg('    state  4: 400 μm')
-        error_msg('    state  5: 500 μm')
-        error_msg('    state  6: 600 μm')
-        error_msg('    state  7: 700 μm')
-        error_msg('    state  8: 1000 μm')
-        error_msg('    state  9: 1700 μm')
-        error_msg('    state 10: 1800 μm')
-        error_msg('    state 11: 1900 μm')
-        error_msg('    state 12: 2200 μm')
-        error_msg('    state 13: 3400 μm')
+        alert_msg('Valid filter thicknesses are: ')
+        alert_msg('    state  0: 0 μm')
+        alert_msg('    state  1: 100 μm')
+        alert_msg('    state  2: 200 μm')
+        alert_msg('    state  3: 300 μm')
+        alert_msg('    state  4: 400 μm')
+        alert_msg('    state  5: 500 μm')
+        alert_msg('    state  6: 600 μm')
+        alert_msg('    state  7: 700 μm')
+        alert_msg('    state  8: 1000 μm')
+        alert_msg('    state  9: 1700 μm')
+        alert_msg('    state 10: 1800 μm')
+        alert_msg('    state 11: 1900 μm')
+        alert_msg('    state 12: 2200 μm')
+        alert_msg('    state 13: 3400 μm')
         yield from null()
             

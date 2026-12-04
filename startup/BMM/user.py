@@ -765,28 +765,28 @@ class BMM_User(Borg):
         '''
         do_sync = False
         if self.user_is_defined:
-            error_msg('An experiment is already started.')
+            alert_msg('\t\t\t\tAn experiment is already started.')
             return()
         if name is None:
-            error_msg('You did not supply the user\'s name')
+            alert_msg('\t\t\t\tYou did not supply the user\'s name')
             return()
         if date is None:
-            error_msg('You did not supply the start date')
+            alert_msg('\t\t\t\tYou did not supply the start date')
             return()
         pattern=re.compile(r'\d{4}\-\d{2}\-\d{2}')
         if pattern.fullmatch(date) is None:
-            whisper(f'The start date {date} was not in the form YYYY-MM-DD')
+            whisper(f'\t\t\t\tThe start date {date} was not in the form YYYY-MM-DD')
             #return()
         if saf == 0:
-            error_msg('You did not supply the SAF number')
+            alert_msg('\t\t\t\tYou did not supply the SAF number')
             return()
         if gup == 0:
             (gup, cyc) = self.fetch_proposal_from_saf(saf)
             if gup == 0:
-                error_msg('Error retrieving data from PASS API')
+                error_msg('\t\t\t\tError retrieving data from PASS API')
                 return()
             if gup == -1:
-                error_msg('No proposal found corresponding to SAF')
+                error_msg('\t\t\t\tNo proposal found corresponding to SAF')
                 return()
         
 
@@ -847,8 +847,8 @@ class BMM_User(Borg):
         if profile_configuration['services']['proposal_folders_available']:
             self.new_experiment(lustre_root, saf=saf, gup=gup, name=name)
         else:
-            cprint('[red1]\t\tProposal folders unavailable[/red1]')
-            cprint('[red1]\t\tSkipping BMMuser.new_experiment()[/red1]')
+            alert_msg('\t\tProposal folders unavailable')
+            alert_msg('\t\tSkipping BMMuser.new_experiment()')
             
 
         try:
@@ -865,7 +865,7 @@ class BMM_User(Borg):
                 #self.welcome_experimenters()
                 kafka.message({'touch': os.path.join(proposal_base(), '.introduction_made')})
         else:
-            cprint('[red1]\t\tSkipping kafka welcome[/red1]')
+            alert_msg('\t\tSkipping kafka welcome')
 
         # preserve BMMuser state to a json string #
         self.prev_fig = None
@@ -967,7 +967,7 @@ Remote desktop sharing: https://nsls2.github.io/bmm-beamline-manual/manage.html#
         
         if not force:
             if not self.user_is_defined:
-                error_msg('There is not a current experiment!')
+                alert_msg('There is not a current experiment!')
                 return(None)
 
             
@@ -992,6 +992,8 @@ Remote desktop sharing: https://nsls2.github.io/bmm-beamline-manual/manage.html#
         self.date = ''
         self.gup = 0
         self.saf = 0
+        self.experimenters = ''
+        self.workspace = ''
         self.name = None
         self.staff = False
         self.user_is_defined = False

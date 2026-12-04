@@ -94,7 +94,7 @@ class Wafer():
         try:
             flush_tiled()  # make the just-acquired run visible in Tiled for the consumer
         except Exception as e:
-            error_msg(f'Tiled buffers did not drain: {e}')
+            error_msg(f'Tiled buffers did not drain(local message, BMM/wafer.py, edge): {e}')
         kafka.message({'stepfit'    : True,
                        'uid'        : uid,
                        'motor_name' : motor.name,

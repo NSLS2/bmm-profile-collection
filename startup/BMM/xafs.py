@@ -85,7 +85,7 @@ def next_index(folder=None, stub=None, maxtries=7, verbose=False):
     if folder is None:
         folder = proposal_base()
     if stub is None:
-        error_msg('No stub supplied to next_index')
+        error_msg('No stub supplied so next_index cannot determine the next data file number')
         return(None)
     rkvs = user_ns['rkvs']
     rkvs.set('BMM:next_index', 'None')
@@ -193,10 +193,10 @@ def scan_metadata(inifile=None, **kwargs):
     parameters = dict()
 
     if inifile is None:
-        error_msg('\nNo inifile specified\n')
+        error_msg('\nNo inifile specified for scan_metadata\n')
         return {}, {}
     if not os.path.isfile(inifile):
-        error_msg('\ninifile does not exist\n')
+        error_msg(f'\nINI file ({inifile}) supplied to scan_metadata does not exist\n')
         return {}, {}
 
     config = configparser.ConfigParser(interpolation=None)
@@ -268,7 +268,7 @@ def scan_metadata(inifile=None, **kwargs):
         else:
             parameters['start'] = int(parameters['start'])
     except ValueError:
-        error_msg('\nstart value must be a positive integer or "next"')
+        error_msg('\nstart value in {inifile} must be a positive integer or "next"')
         parameters['start'] = -1
         found['start'] = False
 
@@ -321,7 +321,7 @@ def scan_metadata(inifile=None, **kwargs):
     if not found['e0'] and found['element'] and found['edge']:
         parameters['e0'] = edge_energy(parameters['element'], parameters['edge'])
         if parameters['e0'] is None:
-            error_msg('\nCannot figure out edge energy from element = %s and edge = %s\n' % (parameters['element'], parameters['edge']))
+            error_msg(f'\nCannot figure out edge energy from element = {parameters["element"]} and edge = [parameters["edge"]]\n')
             return {}, {}
         else:
             found['e0'] = True
@@ -497,15 +497,15 @@ def xafs(inifile=None, **kwargs):
                 return
         #_locked_dwell_time.quadem_dwell_time.settle_time = 0
 
-        if ic0.current1.mean_value.get() > 696.0:
-            error_msg('\nThe I0 chamber is saturated, reading greater than 696 nA.')
+        if ic0.current1.mean_value.get() > 1200.0:
+            error_msg('\nThe I0 chamber is saturated, reading greater than 1200 nA.')
             whisper('\nThe solution is to reduce the horizontal size of slits3, perhaps 0.4 mm or less')
             whisper('\ttry: RE(mv(slits3.hsize, 0.4))')
             bold_msg('\nNot clear to start scan sequence....\n')
             yield from null()
             return
-        elif ic0.current1.mean_value.get() > 680.0:
-            error_msg('\nThe I0 chamber is close to saturated, reading greater than 680 nA.')
+        elif ic0.current1.mean_value.get() > 1150.0:
+            error_msg('\nThe I0 chamber is close to saturated, reading greater than 1150 nA.')
             whisper('\nThe solution is to reduce the horizontal size of slits3, perhaps 0.4 mm or less')
             whisper('\ttry: RE(mv(slits3.hsize, 0.4))')
             bold_msg('\nNot clear to start scan sequence....\n')
@@ -549,25 +549,25 @@ def xafs(inifile=None, **kwargs):
             if (any(getattr(BMMuser, x) is None for x in ('element', 'xs1', 'xs2', 'xs3', 'xs4',  'xs5', 'xs6', 'xs7', 
                                                           'xschannel1', 'xschannel2', 'xschannel3', 'xschannel4',
                                                           'xschannel5', 'xschannel6', 'xschannel7'))):
-                error_msg('BMMuser is not configured to measure correctly with the Xspress3 and the 4-element detector')
-                error_msg('Likely solution:')
-                error_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
-                error_msg('then do:             xs.measure_roi()')
+                error_msg('BMMuser is not configured to measure correctly with the Xspress3 and the 7-element detector')
+                alert_msg('Likely solution:')
+                alert_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
+                alert_msg('then do:             xs.measure_roi()')
                 return(yield from null())
         if plotting_mode(p['mode']) == 'fluorescence' and use_4element is True:
             if (any(getattr(BMMuser, x) is None for x in ('element', 'xs1', 'xs2', 'xs3', 'xs4',
                                                           'xschannel1', 'xschannel2', 'xschannel3', 'xschannel4'))):
                 error_msg('BMMuser is not configured to measure correctly with the Xspress3 and the 4-element detector')
-                error_msg('Likely solution:')
-                error_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
-                error_msg('then do:             xs.measure_roi()')
+                alert_msg('Likely solution:')
+                alert_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
+                alert_msg('then do:             xs.measure_roi()')
                 return(yield from null())
         if plotting_mode(p['mode']) == 'fluorescence' and use_1element is True:
             if (any(getattr(BMMuser, x) is None for x in ('element', 'xs8', 'xschannel8'))):
                 error_msg('BMMuser is not configured to measure correctly with the Xspress3 and the 1-element detector')
-                error_msg('Likely solution:')
-                error_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
-                error_msg('then do:             xs.measure_roi()')
+                alert_msg('Likely solution:')
+                alert_msg('Set element symbol:  BMMuser.element = Fe  # (or whatever...)')
+                alert_msg('then do:             xs.measure_roi()')
                 return(yield from null())
 
         sub_dict = {'*' : '_STAR_',
@@ -586,16 +586,17 @@ def xafs(inifile=None, **kwargs):
             new_filename = re.sub(r'[*:?"<>|/\\]', vfatify, p['filename'])
             if new_filename != p['filename']: 
                 report('\nChanging filename from "%s" to %s"' % (p['filename'], new_filename), 'error')
-                error_msg('\nThese characters cannot be in file names copied onto most memory sticks:')
-                error_msg('\n\t* : ? % " < > | / \\')
-                error_msg('\nSee ')+url_msg('https://en.wikipedia.org/wiki/Filename#Reserved_characters_and_words')
+                alert_msg('\nThese characters cannot be in file names copied onto most memory sticks:')
+                alert_msg('\n\t* : ? % " < > | / \\')
+                alert_msg('\nSee ')
+                url_msg('https://en.wikipedia.org/wiki/Filename#Reserved_characters_and_words')
                 p['filename'] = new_filename
 
             ## 255 character limit for filenames on VFAT
             # if len(p['filename']) > 250:
             #     BMMuser.final_log_entry = False
-            #     error_msg('\nYour filename is too long,')
-            #     error_msg('\nFilenames longer than 255 characters cannot be copied onto most memory sticks,')
+            #     alert_msg('\nYour filename is too long,')
+            #     alert_msg('\nFilenames longer than 255 characters cannot be copied onto most memory sticks,')
             #     yield from null()
             #     return
 
@@ -786,9 +787,10 @@ def xafs(inifile=None, **kwargs):
         ## --*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--
         ## engage suspenders right before starting scan sequence
         if 'force' in kwargs and kwargs['force'] is True:
-            pass
+            do_set_suspenders = False
         else:
-            suspenders.set_suspenders()
+            #suspenders.set_suspenders()
+            do_set_suspenders = True
 
         def scan_sequence(clargs): #, noreturn=False):
             ## --*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--
@@ -806,7 +808,7 @@ def xafs(inifile=None, **kwargs):
             ## --*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--
             ## sanity checks
             if energy_grid is None or time_grid is None or approx_time is None:
-                error_msg('Cannot interpret scan grid parameters!  Bailing out....')
+                error_msg('Cannot interpret XAFS scan grid parameters!  Bailing out....')
                 BMMuser.final_log_entry = False
                 yield from null()
                 return
@@ -887,7 +889,8 @@ def xafs(inifile=None, **kwargs):
             if len(sample) > 50:
                 sample = sample[:45] + ' ...'
 
-            bold_msg('Measuring and recording dark current')            
+            bold_msg('Measuring and recording dark current')
+            suspenders.clear_suspenders()
             yield from dark_current()
             if profile_configuration['electrometers']['ic0']:
                 md['Detector']['I0_dark'] = ic0.get_current_offsets()[0]      # first ion chamber
@@ -901,6 +904,10 @@ def xafs(inifile=None, **kwargs):
                 md['Detector']['Ir_dark'] = ic2.get_current_offsets()[0]      # third ion chamber 
             else:
                 md['Detector']['Ir_dark'] = quadem1.get_current_offsets()[2]  # third channel of black box QuadEM
+            if do_set_suspenders is True:
+                suspenders.set_suspenders()
+            else:
+                pass
                 
             fluo_detector = None
             if plotting_mode(p['mode']) in ('fluorescence', 'pilatus'):
@@ -1064,7 +1071,7 @@ def xafs(inifile=None, **kwargs):
                     uid = yield from scan_nd([*ION_CHAMBERS, xs, pilatus], energy_trajectory + dwelltime_trajectory,
                                              md={**xdi, **supplied_metadata, 'plan_name' : 'scan_nd xafs fluorescence + pilatus',})
                 else:
-                    error_msg('No valid plotting mode provided!')
+                    alert_msg('No valid plotting mode provided!')
 
                 # wait for the buffered writers, so that the just-acquired
                 # run is visible in Tiled before the consumer process and the
@@ -1073,7 +1080,7 @@ def xafs(inifile=None, **kwargs):
                 try:
                     flush_tiled()
                 except Exception as e:
-                    error_msg(f'Tiled buffers did not drain: {e}')
+                    error_msg(f'Tiled buffers did not drain (local message, BMM/xafs.py, xafs): {e}')
 
                 kafka.message({'xafs_sequence'      :'add',
                                'uid'                : uid})
@@ -1100,16 +1107,16 @@ def xafs(inifile=None, **kwargs):
                 ## --*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--*--
                 ## data evaluation + message to Slack
                 ## also sync data with Google Drive
-                if any(md in p['mode'] for md in ('trans', 'fluo', 'flou', 'both', 'ref', 'xs', 'xs1', 'xs4', 'xs7', 'yield', 'pips')):
-                    try:
-                        score, emoji = user_ns['clf'].evaluate(uid, mode=plotting_mode(p['mode']))
-                        report(f"ML data evaluation model: {emoji}", level='bold', slack=True)
-                        if score == 0:
-                            report(f'An {emoji} may not mean that there is anything wrong with your data. See https://tinyurl.com/2xp2bhbx', level='whisper', slack=True)
-                            with open(os.path.join(WORKSPACE, 'logs', 'failed_data_evaluation.txt'), 'a') as f:
-                                f.write(f'{now()}\n\tmode = {p["mode"]}/{plotting_mode(p["mode"])}\n\t{uid}\n\n')
-                    except:
-                        pass
+                # if any(md in p['mode'] for md in ('trans', 'fluo', 'flou', 'both', 'ref', 'xs', 'xs1', 'xs4', 'xs7', 'yield', 'pips')):
+                #     try:
+                #         score, emoji = user_ns['clf'].evaluate(uid, mode=plotting_mode(p['mode']))
+                #         report(f"ML data evaluation model: {emoji}", level='bold', slack=True)
+                #         if score == 0:
+                #             report(f'An {emoji} may not mean that there is anything wrong with your data. See https://tinyurl.com/2xp2bhbx', level='whisper', slack=True)
+                #             with open(os.path.join(WORKSPACE, 'logs', 'failed_data_evaluation.txt'), 'a') as f:
+                #                 f.write(f'{now()}\n\tmode = {p["mode"]}/{plotting_mode(p["mode"])}\n\t{uid}\n\n')
+                #     except:
+                #         pass
                         
 
 
@@ -1187,7 +1194,7 @@ def xafs(inifile=None, **kwargs):
             try:
                 flush_tiled()
             except Exception as e:
-                error_msg(f'Tiled buffers did not drain: {e}')
+                error_msg(f'Tiled buffers did not drain (local message, BMM/xafs.py, xafs): {e}')
             time.sleep(3.0)
         kafka.message({'dossier' : 'write', })
 

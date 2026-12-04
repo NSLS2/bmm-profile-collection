@@ -94,10 +94,10 @@ class WheelMotor(EndStationEpicsMotor):
     def angle_from_current(self, n):
         '''Return the angle from the current position to the target'''
         if type(n) is not int:
-            error_msg('Slots numbers must be integers between 1 and 24 (argument was %s)' % type(n))
+            alert_msg('Slots numbers must be integers between 1 and 24 (argument was %s)' % type(n))
             return(0)
         if n<1 or n>24:
-            error_msg('Slots are numbered from 1 to 24')
+            alert_msg('Slots are numbered from 1 to 24')
             return(0)
 
         current = self.current_slot()
@@ -112,10 +112,10 @@ class WheelMotor(EndStationEpicsMotor):
     def set_slot(self, n):
         '''Move to a numbered slot on a sample wheel.'''
         if type(n) is not int:
-            error_msg('Slots numbers must be integers between 1 and 24 (argument was %s)' % type(n))
+            alert_msg('Slots numbers must be integers between 1 and 24 (argument was %s)' % type(n))
             return(yield from null())
         if n<1 or n>24:
-            error_msg('Slots are numbered from 1 to 24')
+            alert_msg('Slots are numbered from 1 to 24')
             return(yield from null())
         angle = self.angle_from_current(n)
         yield from mvr(self, angle)
@@ -364,7 +364,7 @@ class WheelMacroBuilder(BMMMacroBuilder):
                     self.content += self.tab + f'yield from xafs_wheel.inner() # return to inner ring position \n'
                 else:
                     self.content += self.tab + f'yield from xafs_wheel.outer() # return outer ring position\n'
-                self.content += self.tab + f'yield from xafs_wheel.height() # return to nominal y position\n'
+                #self.content += self.tab + f'yield from xafs_wheel.height() # return to nominal y position\n'
                 #if here < 150:
                 #    self.content += self.tab + f'yield from mv(xafs_det, {here:.3f})\n'
             if m['samplex'] is not None:

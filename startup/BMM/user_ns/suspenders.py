@@ -10,6 +10,7 @@ from BMM.user_ns.base import RE
 
 from bmm_tools.devices.ring import Ring
 from bmm_tools.tools.suspenders import BMMSuspenders
+from bmm_tools.tools.messages import error_msg
 
 ring = Ring('SR', name='ring')
 
@@ -26,4 +27,4 @@ while count < max_count:
 
 suspenders = BMMSuspenders(re=RE, kafka=kafka, ring=ring, bmps=bmps, sha=sha, shb=shb)
 if suspenders.errors != '':
-    cprint(f'[orange_red1]{suspenders.errors}[/orange_red1]')
+    error_msg(f'Errors while establishing suspenders for XAS: {suspenders.errors}')
