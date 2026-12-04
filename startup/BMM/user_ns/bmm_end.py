@@ -602,28 +602,13 @@ resting_state()
 user_ns['RE'].clear_suspenders()
 
 
-if not is_re_worker_active():
+if False: # not is_re_worker_active():
     if not os.path.exists('/home/xf06bm/logs/'):
         os.mkdir('/home/xf06bm/logs/')
     run_report('\t  '+'establishing local logger')
     from bluesky.log import config_bluesky_logging
     config_bluesky_logging(file='/home/xf06bm/logs/bluesky.log', level='DEBUG')
 
-
-# try:
-#     from bluesky_widgets.utils.streaming import stream_documents_into_runs
-#     from bluesky_widgets.models.plot_builders import Lines
-#     from bluesky_widgets.qt.figures import QtFigure
-#     # model = Lines("xafs_y", ["I0"], max_runs=1)
-#     # view = QtFigure(model.figure)
-#     # view.show()
-# except:
-#     pass
-
-
-#import logging
-#debug_monitor_log = logging.getLogger('ophyd.event_dispatcher')
-#debug_monitor_log.addHandler(logging.StreamHandler(stream=sys.stdout))
 
 from BMM.agent_plans import (agent_driven_nap, agent_move_and_measure, agent_move_motor, agent_change_edge,
                              agent_measure_single_edge)

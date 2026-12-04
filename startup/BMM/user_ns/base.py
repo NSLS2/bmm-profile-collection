@@ -117,6 +117,9 @@ else:
 # directory is not writable.  ipython is not passed: it would reset ip.log to INFO.
 nslsii.configure_bluesky_json_logging(RE=RE, extra_loggers=['bmm_tools'])
 
+# trace set() and wait() calls
+#nslsii.configure_bluesky_tracing()
+
 RE.unsubscribe(0)  # remove databroker, which was subscribed first by configure_base
 
 tiled_writing_client = from_uri(profile_configuration['services']['tiled'],
