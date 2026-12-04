@@ -232,7 +232,7 @@ class BMMMacroBuilder():
         isok, explanation, reference = self.read_spreadsheet()
         if isok is False:
             print()
-            error_msg(explanation))
+            error_msg(explanation)
             print(f'See: {reference}')
             return None
         self.write_macro()
@@ -728,19 +728,19 @@ you need to set that explicitly in the spreadsheet.'''
         boxedtext(text, title='Attention', color=color)
         
         cprint(f'\nYour new {BMMuser.instrument} plan is called:  [yellow2]{self.basename}_macro[/yellow2]')
-        cprint(f'\nVerify:  [yellow2]{self.basename}_macro??[/yellow2]')
+        cprint(f'\nTo verify your macro, type this:  [yellow2]{self.basename}_macro??[/yellow2]')
         if 'glancing angle' in self.instrument:
-            cprint(f'Run:     [yellow2]RE({self.basename}_macro())[/yellow2]')
-            cprint(f'Add ref: [yellow2]RE({self.basename}_macro(ref=True))[/yellow2]')
+            cprint(f'To run your macro, type this:     [yellow2]RE({self.basename}_macro())[/yellow2]')
+            cprint(f'Run with reference, type this:    [yellow2]RE({self.basename}_macro(ref=True))[/yellow2]')
         else:
-            cprint(f'Run:     [yellow2]RE({self.basename}_macro())[/yellow2]')
+            cprint(f'To run your macro, type this:     [yellow2]RE({self.basename}_macro())[/yellow2]')
             #cprint('Dryrun:  [yellow2]RE({self.basename}_macro(dryrun=True)[/yellow2]')
 
         alltime = self.totaltime + self.metadatatime/60
         hours = int(alltime/60)
         minutes = int(alltime - hours*60)
         self.deltatime = numpy.sqrt(self.deltatime)
-        print(f'\nApproximate time: {hours} hours, {minutes} minutes +/- {self.deltatime:.1f} minutes')
+        print(f'\nApproximate time: {hours} hours, {minutes} minutes')
 
     def write_macro(self):
         '''Write INI file and a BlueSky plan from a spreadsheet.

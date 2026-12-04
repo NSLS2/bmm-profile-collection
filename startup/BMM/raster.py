@@ -299,7 +299,7 @@ def raster(inifile=None, **kwargs):
             error_msg('\nNo inifile specified for raster scan\n')
             return(yield from null())
         if not os.path.isfile(inifile):
-            error_msg(f'\n(inifile} does not exist for raster scan\n')
+            error_msg(f'\n{inifile} does not exist for raster scan\n')
             return(yield from null())
 
         kafka.close_plots()

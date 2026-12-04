@@ -65,7 +65,7 @@ def rkvs_keys(printed=True):
 CHECK = '\u2714'
 TAB   = '\t\t\t'
 wa    = EpicsSignalRO('XF:06BM-CT{}Prmt:RemoteExp-Sel', name='write_access')
-def waput:
+def waput():
     error_msg('The next action is an attempt to write to a read-only PV.  It will fail, triggering an error.  This is being done intentionally in order to return to the command line immediately.  Please interpret the following error message in this context.')
     wa.put(1)
 
