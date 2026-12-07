@@ -3,7 +3,7 @@ from bluesky.plan_stubs import sleep, mv, null
 from bluesky.preprocessors import subs_decorator, finalize_wrapper
 #from databroker.core import SingleRunCache
 
-import numpy, os, re, shutil, uuid, time
+import numpy, os, re, shutil, uuid, time, logging
 import textwrap, configparser, datetime
 from cycler import cycler
 import matplotlib
@@ -1006,7 +1006,7 @@ def xafs(inifile=None, **kwargs):
                     #yield from mv(xs.Acquire, 1)
                     yield from mv(xs.spectra_per_point, 1) 
                     yield from mv(xs.total_points, len(energy_grid))
-                    hdf5_uid = xs.hdf5.file_name.value
+                    hdf5_uid = xs.hdf5.file_name.get()
                 if p['mode'] == 'pilatus':
                     ## the next line does not work.  gets overridden by stage_sigs when staged :(
                     #yield from mv(pilatus.hdf5.num_capture, len(energy_grid))
@@ -1051,6 +1051,9 @@ def xafs(inifile=None, **kwargs):
                 uid = None
                 kafka.message({'xafsscan': 'next',
                                'count': cnt })
+                
+                logging.getLogger('tiled').setLevel(logging.WARNING)
+                logging.getLogger('httpx').setLevel(logging.WARNING)
                 if any(md in p['mode'] for md in ('trans', 'ref', 'pips', 'test')):
                     uid = yield from scan_nd([*ION_CHAMBERS], energy_trajectory + dwelltime_trajectory,
                                              md={**xdi, **supplied_metadata, 'plan_name' : f'scan_nd xafs {p["mode"]}',})
@@ -1086,7 +1089,7 @@ def xafs(inifile=None, **kwargs):
                                'uid'                : uid})
                 
                 if plotting_mode(p['mode']) in ('fluorescence', 'yield', 'pilatus'):  # dante???
-                    hdf5_uid = xs.hdf5.file_name.value
+                    hdf5_uid = xs.hdf5.file_name.get()
                     
                 uidlist.append(uid)
                 kafka.message({'xasxdi': True, 'uid' : uid, 'filename': os.path.basename(datafile)})

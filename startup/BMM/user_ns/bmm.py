@@ -1,7 +1,7 @@
 
 import logging
 logger = logging.getLogger('ophyd')
-logger.setLevel('INFO')
+logger.setLevel('WARNING')
 
 import redis
 from nslsii.utils import open_redis_client

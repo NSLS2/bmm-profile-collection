@@ -833,7 +833,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zarr-3.4.1-pyhc364b38_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.1-pyh5ded981_0.conda
-      - pypi: git+https://github.com/NSLS2/bmm_tools?branch=main#5d29ef439742296c9c8c4d2dd635e1d2ca581982
+      - pypi: /home/xf06bm/git/bmm_tools
       - pypi: git+https://github.com/bluesky/blop?branch=main#362ee99f3d004d2ebee2440506bb0b8e3a85dfc5
       - pypi: https://files.pythonhosted.org/packages/1b/c7/94409509ade3775b4fe3e2af98c143ffbd8ee9d757f096a970ed191d41b3/moocore-0.3.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/26/85/ec72f6c885703d18f3b09769645e950e14c7d0cc0a0e35d94127983f666f/alive_progress-3.3.0-py3-none-any.whl
@@ -1652,7 +1652,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zarr-3.4.1-pyhc364b38_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.1-pyh5ded981_0.conda
-      - pypi: git+https://github.com/NSLS2/bmm_tools?branch=main#5d29ef439742296c9c8c4d2dd635e1d2ca581982
+      - pypi: /home/xf06bm/git/bmm_tools
       - pypi: git+https://github.com/bluesky/blop?branch=main#362ee99f3d004d2ebee2440506bb0b8e3a85dfc5
       - pypi: https://files.pythonhosted.org/packages/1b/c7/94409509ade3775b4fe3e2af98c143ffbd8ee9d757f096a970ed191d41b3/moocore-0.3.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/26/85/ec72f6c885703d18f3b09769645e950e14c7d0cc0a0e35d94127983f666f/alive_progress-3.3.0-py3-none-any.whl
@@ -2472,7 +2472,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zarr-3.4.1-pyhc364b38_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.1-pyh5ded981_0.conda
-      - pypi: git+https://github.com/NSLS2/bmm_tools?branch=main#5d29ef439742296c9c8c4d2dd635e1d2ca581982
+      - pypi: /home/xf06bm/git/bmm_tools
       - pypi: git+https://github.com/bluesky/blop?branch=main#362ee99f3d004d2ebee2440506bb0b8e3a85dfc5
       - pypi: https://files.pythonhosted.org/packages/1b/c7/94409509ade3775b4fe3e2af98c143ffbd8ee9d757f096a970ed191d41b3/moocore-0.3.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/26/85/ec72f6c885703d18f3b09769645e950e14c7d0cc0a0e35d94127983f666f/alive_progress-3.3.0-py3-none-any.whl
@@ -15901,9 +15901,8 @@ packages:
   run_exports: {}
   size: 24839
   timestamp: 1791091060207
-- pypi: git+https://github.com/NSLS2/bmm_tools?branch=main#5d29ef439742296c9c8c4d2dd635e1d2ca581982
+- pypi: /home/xf06bm/git/bmm_tools
   name: bmm-tools
-  version: 0.1.0
   requires_python: '>=3.10'
 - pypi: git+https://github.com/bluesky/blop?branch=main#362ee99f3d004d2ebee2440506bb0b8e3a85dfc5
   name: blop

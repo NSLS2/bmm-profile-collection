@@ -7,7 +7,7 @@ from collections import deque
 from event_model import pack_datum_page
 from bluesky.plan_stubs import mv, mvr, sleep
 from databroker import Broker
-from tiled.client import from_uri, show_logs
+from tiled.client import from_uri, show_logs, hide_logs
 from bluesky_tiled_plugins import BufferingWrapper, TiledInserter
 
 from rich import print as cprint
@@ -179,7 +179,7 @@ if not is_re_worker_active():
     bmm_catalog.context.http_client.headers['tiled-qos'] = 'acquisition'
     db = Broker(bmm_catalog)
 
-
+hide_logs()
 
 cprint('[cyan]Subscribing to Publisher[/cyan]')
 from bluesky.callbacks.zmq import Publisher

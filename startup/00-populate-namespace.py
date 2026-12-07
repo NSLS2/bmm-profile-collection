@@ -1,6 +1,5 @@
-import sys
-sys.path.insert(0, '/home/xf06bm/.ipython/bmm_tools/src/')
-#sys.path.append('/home/xf06bm/.local/lib/python3.11/site-packages/')
+import sys, os, termcolor
+# bmm_tools is properly handled in pixi.toml
 
 from BMM.user_ns import *
 
@@ -8,7 +7,7 @@ from BMM.user_ns import *
 
 # def handler(signum, frame):
 #     #print(f'Handling signal {signum} ({signal.Signals(signum).name}).')
-#     text = termcolor.colored('''
+#     text = termcolor.colored(f'''
 # You have just hit Ctrl-z!
 
 # This will pause the data acquisition program and return you to the
@@ -16,6 +15,8 @@ from BMM.user_ns import *
 
 #     *** From the Unix command line, return here ***
 #     ***      by entering the "fg" command       ***
+
+# This process ID is {os.getpid()}
 
 # If that is what you want to do, type "y" then hit enter (or simply hit enter).
 
@@ -25,7 +26,7 @@ from BMM.user_ns import *
 #     PROMPT = f"[{termcolor.colored('yes', attrs=['underline'])}: y then Enter (or just Enter) ● {termcolor.colored('no', attrs=['underline'])}: n then Enter] "
 #     action = input(text + 'Do you want to pause? ' + PROMPT)
 #     if len(action) == 0 or action.lower() != 'n':
-#         os.system('kill -STOP %d'  % os.getpid())
+#         os.system('kill -18 %d'  % os.getpid())
 
 
-# signal.signal(signal.SIGTSTP, handler)
+#signal.signal(signal.SIGTSTP, handler)

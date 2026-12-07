@@ -335,7 +335,7 @@ XDI_record = {'xafs_x'                           : (True,  'Sample.x'),
               }
 
 # suppress some uninteresting messages from lib/python3.7/site-packages/hdf5plugin/__init__.py
-# import logging
+import logging
 # logging.getLogger("hdf5plugin").setLevel(logging.ERROR) # no longer needed, I guess...
 run_report('\t'+'xafs')
 from BMM.xafs import howlong, xafs, xanes
@@ -379,9 +379,9 @@ if profile_configuration['experiments']['use_larch'] is True:
     # bunch.add(se)
     # bunch.add(seo)
 
-run_report('\t'+'machine learning and data evaluation')
-from BMM.ml import BMMDataEvaluation
-clf = BMMDataEvaluation()
+#run_report('\t'+'machine learning and data evaluation')
+#from BMM.ml import BMMDataEvaluation
+#clf = BMMDataEvaluation()
     
     
 run_report('\t'+'Demeter')
@@ -602,13 +602,17 @@ resting_state()
 user_ns['RE'].clear_suspenders()
 
 
-if False: # not is_re_worker_active():
-    if not os.path.exists('/home/xf06bm/logs/'):
-        os.mkdir('/home/xf06bm/logs/')
-    run_report('\t  '+'establishing local logger')
-    from bluesky.log import config_bluesky_logging
-    config_bluesky_logging(file='/home/xf06bm/logs/bluesky.log', level='DEBUG')
+# if False: # not is_re_worker_active():
+#     if not os.path.exists('/home/xf06bm/logs/'):
+#         os.mkdir('/home/xf06bm/logs/')
+#     run_report('\t  '+'establishing local logger')
+#     from bluesky.log import config_bluesky_logging
+#     config_bluesky_logging(file='/home/xf06bm/logs/bluesky.log', level='DEBUG')
 
 
 from BMM.agent_plans import (agent_driven_nap, agent_move_and_measure, agent_move_motor, agent_change_edge,
                              agent_measure_single_edge)
+
+logging.getLogger('tiled').setLevel(logging.WARNING)
+logging.getLogger('httpx').setLevel(logging.WARNING)
+#getLogger('tiled').propagate =False

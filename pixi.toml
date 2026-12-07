@@ -40,16 +40,18 @@ ca-certificates = ">=2026.10.19"
 certifi = ">=2026.10.19"
 pip = ">=26.2.2"
 
+
 [feature.profile.pypi-dependencies]
 emojis = "*"
 pvxslibs = ">=1.3.2, <2"
 botorch = ">=0.18,<0.19"
-bmm_tools = { git = "https://github.com/NSLS2/bmm_tools", branch = "main" }
+#bmm_tools = { git = "https://github.com/NSLS2/bmm_tools", branch = "main" }
 blop = { git = "https://github.com/bluesky/blop", branch = "main", extras = [
   "ax",
   "cpu",
 ] }
 #XASDenoise = { git = "https://github.com/tomasaidukas/XASDenoise", branch = "main" }
+bmm_tools = { path = "/home/xf06bm/.ipython/bmm_tools/", editable = true }
 
 [feature.terminal.dependencies]
 nslsii = "==0.13.1"

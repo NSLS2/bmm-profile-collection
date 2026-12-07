@@ -201,7 +201,7 @@ def show_water():
     for pv in (bmm_di.dm1_flow, bmm_di.dcm_flow,
                bmm_di.supply_pressure, bmm_di.supply_temperature, bmm_di.return_pressure, bmm_di.return_temperature, 
                pbs_di_a, pbs_di_b, pcw_return_temperature, pcw_supply_temperature):
-        if pv.alarm_status.value:
+        if pv.alarm_status.get():
             text += '  [bold red]%-28s     %.1f %s[/bold red]\n' % (pv.name, float(pv.get()), pv.describe()[pv.name]['units'])
         else:
             text += '  %-28s     %.1f %s\n' % (pv.name, float(pv.get()), pv.describe()[pv.name]['units'])

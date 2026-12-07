@@ -10,7 +10,6 @@ from bluesky.plan_stubs import sleep, mv, null
 
 import matplotlib
 import matplotlib.pyplot as plt
-from larch.io import create_athena
 
 from PIL import Image
 
