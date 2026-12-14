@@ -119,6 +119,10 @@ def xrf(arg):
         return None
 
 @register_line_magic
+def XRF(arg):
+    xrf(arg)
+    
+@register_line_magic
 def condaenv(arg):
     print(getenv('BS_ENV'))
     return None

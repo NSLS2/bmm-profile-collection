@@ -633,8 +633,8 @@ Maybe the beam has dumped, maybe there is a motor controller problem.  Check scr
         # run a slit horizontal center scan if focused #
         ################################################
         if mode in ('A', 'B', 'C'):
-            yield from mv(m2.yaw, 0.0988)
-            yield from mv(m2.lateral, -1.2459)
+            #yield from mv(m2.yaw, 0.0988)
+            #yield from mv(m2.lateral, -1.2459)
             if no_hslits is False:
                 print(f'pausing {ABUNDANCE_OF_CAUTION} seconds before hcenter scan')
                 yield from mv(user_ns['busy'], ABUNDANCE_OF_CAUTION)

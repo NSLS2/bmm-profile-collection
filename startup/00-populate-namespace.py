@@ -1,5 +1,17 @@
-import sys, os, termcolor
+import sys, os, termcolor, subprocess
 # bmm_tools is properly handled in pixi.toml
+from rich import print as cprint
+
+_check_repo = subprocess.run(['git', 'status', '-s'], capture_output=True)
+if len(_check_repo.stdout.decode('UTF8')) > 0:
+    cprint('''[red1 bold reverse]
+-------------------------------------------------------------------------------------
+--- NOTE:                                      --------------------------------------
+--- You are running bsui with uncommitted code --------------------------------------
+-------------------------------------------------------------------------------------
+
+[red1 bold reverse]''')
+
 
 from BMM.user_ns import *
 

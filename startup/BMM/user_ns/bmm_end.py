@@ -7,12 +7,13 @@ except ImportError:
 
 import os, textwrap
 
-from bmm_tools.tools.messages import disconnected_msg, error_msg, whisper, verbosebold_msg, bold_msg, boxedtext
+from bmm_tools.tools.messages import disconnected_msg, alert_msg, error_msg, whisper, verbosebold_msg, bold_msg, boxedtext
 
-from bmm_tools.tools.md import proposal_base
-from BMM.functions import run_report, bounds, present_options
-from BMM.workspace import rkvs
-from BMM.user_ns.bmm   import kafka
+from bmm_tools.tools.md   import proposal_base
+from bmm_tools.tools.misc import fg
+from BMM.functions        import run_report, bounds, present_options
+from BMM.workspace        import rkvs
+from BMM.user_ns.bmm      import kafka
 
 from BMM import user_ns as user_ns_module
 user_ns = vars(user_ns_module)
@@ -221,8 +222,9 @@ the templates folder of your data directory.
     kafka.message({'copy': True,
                    'file': os.path.join(BMMuser.workspace, f'{sheet}_macro.py'),
                    'target': proposal_base(), })
+xlxs = xlsx
 
-
+    
 def set_instrument(instrument=None):
     if instrument is None:
         print('''
@@ -613,6 +615,14 @@ user_ns['RE'].clear_suspenders()
 from BMM.agent_plans import (agent_driven_nap, agent_move_and_measure, agent_move_motor, agent_change_edge,
                              agent_measure_single_edge)
 
-logging.getLogger('tiled').setLevel(logging.WARNING)
-logging.getLogger('httpx').setLevel(logging.WARNING)
+#logging.getLogger('tiled').setLevel(logging.WARNING)
+#logging.getLogger('httpx').setLevel(logging.WARNING)
 #getLogger('tiled').propagate =False
+_root_logger = logging.getLogger()
+_root_logger.setLevel(logging.WARNING)
+for _h in _root_logger.handlers:
+    if type(_h) is logging.StreamHandler:
+        _h.setLevel(logging.WARNING)
+for _name in ('tiled', 'httpx', 'httpcore'):
+    logging.getLogger(_name).setLevel(logging.WARNING)
+    

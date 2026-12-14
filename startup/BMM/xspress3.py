@@ -155,7 +155,8 @@ class BMMXspress3HDF5Plugin(Xspress3HDF5Plugin):
         Still capturing data .... waiting.
         Still capturing data .... giving up.
         """
-        set_and_wait(self.capture, 0)
+        #set_and_wait(self.capture, 0)
+        self.capture.set(0).wait(10)
         return super().unstage()
 
 ################################################################################

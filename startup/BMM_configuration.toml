@@ -134,13 +134,13 @@ hint_potassium_description = "in molten salt experiments it is helpful hint the 
 radiological              = false
 radiological_description  = "radiological samples on alternate reference wheel, see xafs_ref.mapping"
 
-u_ref                     = "1 1 U UO2(NO3)2.nH2O True"
+u_ref                     = "1 1 U UO2(NO3)2.nH2O False"
 u_ref_description         = "location and stoichiometry of U reference"
 
-th_ref                    = "1 14 Th Th(NO3)4 False"
+th_ref                    = "1 4 Th Th(NO3)4 True"
 th_ref_description        = "location and stoichiometry of Th reference"
 
-tc_ref                    = "1 10 Tc TcO4 False"
+tc_ref                    = "1 7 Tc TcO4 True"
 tc_ref_description        = "location and stoichiometry of Tc reference"
 
 cms                       = true
@@ -276,10 +276,12 @@ calibration_position_description = "position of foils: reference (default), tran
 startwith                        = "Fe"
 startwith_description            = "element to begin calibration sequence, usually Fe"
 
-roll_111                         = -0.3650
+#roll_111                         = -0.3650
+roll_111                         = 14.86
 roll_111_description             = "position of dcm.roll for the 111 mono (Feb 16, 2026)"
 
-roll_311                         = -18.1595
+#roll_311                         = -18.1595
+roll_311                         = -2.476
 roll_311_description             = "position of dcm.roll for the 311 mono (Feb 16, 2026)"
 
 

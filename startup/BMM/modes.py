@@ -230,7 +230,7 @@ def change_mode(mode=None, prompt=True, edge=None, reference=None, bender=True, 
                     report('\nFailed to correct the problem. Giving up.)', level='error', slack=True)
                     yield from null()
                     return
-               report('\nAmplifier fault? Attempting to correct the problem. (Try #{count})', level='error', slack=True)
+               report(f'\nAmplifier fault? Attempting to correct the problem. (Try #{count})', level='error', slack=True)
                yield from sleep(1)
                m2_bender.kill()
                user_ns['ks'].cycle('m2')

@@ -1052,8 +1052,8 @@ def xafs(inifile=None, **kwargs):
                 kafka.message({'xafsscan': 'next',
                                'count': cnt })
                 
-                logging.getLogger('tiled').setLevel(logging.WARNING)
-                logging.getLogger('httpx').setLevel(logging.WARNING)
+                #logging.getLogger('tiled').setLevel(logging.WARNING)
+                #logging.getLogger('httpx').setLevel(logging.WARNING)
                 if any(md in p['mode'] for md in ('trans', 'ref', 'pips', 'test')):
                     uid = yield from scan_nd([*ION_CHAMBERS], energy_trajectory + dwelltime_trajectory,
                                              md={**xdi, **supplied_metadata, 'plan_name' : f'scan_nd xafs {p["mode"]}',})

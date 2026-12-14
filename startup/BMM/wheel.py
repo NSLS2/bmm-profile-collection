@@ -277,7 +277,7 @@ def show_reference_wheel():
     if profile_configuration['experiments']['radiological'] is True:
         text = ''
         for key in profile_configuration['experiments'].keys():
-            if '_ref' not in key or key == 'use_reference':
+            if 'description' in key or '_ref' not in key or key == 'use_reference':
                 continue
             elem = key.split('_')[0].capitalize()
             if elem == user_ns['BMMuser'].element:

@@ -595,6 +595,12 @@ class BMMMacroBuilder():
         return(text, time, inrange)
 
     def check_edge(self):
+        if len(self.measurements) == 0:
+            alert_msg(f'There are no measurements in {self.source}')
+            whisper('Perhaps none of the ""Measure this slot?" column are set to "Yes".')
+            whisper('Perhaps you have not supplied any filenames.')
+            return
+            
         first_element, first_edge = self.measurements[1]['element'], self.measurements[1]['edge']
         first_focus = self.measurements[1]['focus']
         if first_element is None:
