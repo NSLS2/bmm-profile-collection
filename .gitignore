@@ -11,6 +11,11 @@ pid/
 *.save__
 .~lock*
 .git-bkp
+.BMMuser
+
+## blop detritus
+checkpoint_directory/
+energy_map_*
 
 # secrets that should not be commited to an on-line repo
 bmmbot_secret
