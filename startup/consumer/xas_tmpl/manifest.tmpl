@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Experiment: {date}</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="css/bootstrap.css" rel="stylesheet">
+
+    <!-- Custom CSS for the 'One Page Wonder' Template -->
+    <link href="css/one-page-wonder.css" rel="stylesheet">
+
+    <link href="css/bmm.css" rel="stylesheet">
+    <link href="css/trac.css" rel="stylesheet">
+    </head>
+
+  <body>
+    <nav class="navbar navbar-fixed-top navbar-inverse" role="navigation">
+      <div>  <!-- class="navbar-header" -->
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse navbar-ex1-collapse">
+          <ul class="nav navbar-nav">
+            <li>
+              <a href="https://www.nist.gov/mml/mmsd/synchrotron-science-group">
+                <img src="css/nist_logo.png" alt="NIST" width="300px" />
+              </a>
+            </li>
+            <li>
+              <a href="https://www.bnl.gov/nsls2/beamlines/beamline.php?r=6-BM">
+                <img src="css/floor_mat.png" alt="BMM" width="50px" />
+              </a>
+            </li>
+            <li><a href="https://nsls2.github.io/bmm-beamline-manual/">Beamline manual</a></li>
+            <li><a href="messagelog.html#de05f55f">Timeline</a></li>
+          </ul>
+        </div><!-- /.navbar-collapse -->
+      </div><!-- /.container -->
+    </nav>
+
+    <div class="header-image">
+
+      <div class="headline">
+        <div class="container">
+          <h1>Experiment: {date}</h1>
+        </div>
+      </div>
+
+    </div><!-- /header-image -->
+
+   <div class="container">
+      <!-- START THE FEATURETTES -->
+
+
+      <div class="featurette" id="snapshots">
+        <h2 class="featurette-heading">Experiment List
+        </h2>
+
+        <ol class="datafiles">
+{experimentlist}
+        </ol>
+      </div>
+
+      <!-- FOOTER -->
+      <footer>
+        <p>
+          XAS measurement manifest starting {date}
+        </p>
+        <p>
+          This page was crafted with care at BMM using a modified version of the
+          <a href="https://github.com/learning-zone/website-templates/tree/master/one-page-wonder">
+            One-Page-Wonder
+          </a>
+          template from
+          <a href="https://github.com/learning-zone/website-templates/">
+            website-templates
+          </a>
+        </p>
+      </footer>
+      <!-- /END OF FOOTER -->
+
+    </div><!-- /container -->
+
+    <!-- JavaScript -->
+    <!-- <script src="js/jquery-1.10.2.js"></script> -->
+    <!-- <script src="js/bootstrap.js"></script> -->
+
+  </body>
+
+</html>

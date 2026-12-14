@@ -159,15 +159,9 @@ def manage_files_from_kafka_messages(beamline_acronym):
 
                 elif message['dossier'] == 'write':
                     print(f"start writing dossier {datetime.datetime.now()}")
-                    dossier.write_dossier(bmm_catalog, logger)
+                    dossier.new_dossier(bmm_catalog, logger=logger)  # write_dossier is old-style
                     print(f"finished writing dossier {datetime.datetime.now()}")
 
-                elif message['dossier'] == 'new':
-                    print(f"start writing new-style dossier {datetime.datetime.now()}")
-                    dossier.new_dossier(catalog=bmm_catalog, logger=logger)
-                    print(f"finished writing new-style dossier {datetime.datetime.now()}")
-
-                    
                 elif message['dossier'] == 'sead':
                     dossier.sead_dossier(bmm_catalog, logger)
 

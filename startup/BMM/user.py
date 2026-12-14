@@ -600,10 +600,16 @@ class BMM_User(Borg):
         # 'sample.tmpl', 'sample_xs.tmpl', 'sample_ga.tmpl'
 
         for f in ('manifest.tmpl', 'logo.png', 'message.png', 'plot.png', 'camera.png', 'blank.png',
-                  'style.css', 'trac.css', 'messagelog.css'):
+                  'style.css', 'trac.css', 'messagelog.css'):  # remove the css files...
             kafka.message({'copy': True,
                            'file': os.path.join(startup_dir, 'dossier', f),
                            'target': os.path.join(base, 'dossier'), })
+        kafka.message({'mkdir': os.path.join(base, 'dossier', 'css')})
+        for f in ('bmm.css', 'bootstrap.css', 'floor_mat.png', 'missing.png', 'nist_logo.png', 'No_icon_red.svg', 'one-page-wonder.css', 'trac.css'):
+            kafka.message({'copy': True,
+                           'file': os.path.join(startup_dir, 'consumer', 'xas_tmpl', f),
+                           'target': os.path.join(base, 'dossier', 'css'), })
+            
         kafka.message({'touch': os.path.join(base, 'dossier', 'MANIFEST')})
         print('    copied html generation files, touched MANIFEST')
         self.kafka_establish_folder(0,    'templates folder', templatefolder)

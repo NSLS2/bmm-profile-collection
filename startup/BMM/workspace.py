@@ -30,9 +30,9 @@ try:
     #print(rkvs.get('BMM:user:date'))
 except:
     rkvs = NoRedis()
-LUSTRE_ROOT = '/nsls2/data'
-LUSTRE_ROOT_BMM = profile_configuration['services']['bmm']
-SECRETS = os.path.join(LUSTRE_ROOT_BMM, 'XAS', 'secrets')
+NFS_ROOT = '/nsls2/data'
+NFS_ROOT_BMM = profile_configuration['services']['bmm']
+SECRETS = os.path.join(NFS_ROOT_BMM, 'XAS', 'secrets')
 SECRET_FILES = ('slack_secret', 'image_uploader_token', 'bmmbot_secret')
 REDISVAR="BMM:scan:type"
 ###################################################################
@@ -76,7 +76,7 @@ def initialize_workspace():
       * channel access is enabled
       * servers can be seen on the LAN
       * various directories exist
-      * Lustre mounted
+      * NFS mounted
       * a redis server is available
       * certain git repositories are cloned onto this computer
       * authentication files for Slack are available.
@@ -101,11 +101,12 @@ bsui profile for NIST's Beamline for Materials Measurement (6BM)
 ================================================================
 
 Verifying workspace on this computer ...''')
+    check_git()
+    check_profile_branch()
     check_workstation_access()
     check_lan()
-    check_profile_branch()
     initialize_data_directories()
-    #initialize_lustre()
+    initialize_nfs()
     #initialize_secrets()
     initialize_redis()
 
@@ -113,6 +114,15 @@ Verifying workspace on this computer ...''')
     #initialize_gdrive()
     #initialize_beamline_configuration()
     #initialize_ssh()
+
+
+def check_git():
+    _check_repo = subprocess.run(['git', 'status', '-s'], capture_output=True)
+    if len(_check_repo.stdout.decode('UTF8')) > 0:
+        cprint(f'{TAB}[red1 bold reverse]NOTE: You are running bsui with uncommitted code[red1 bold reverse]')
+    else:
+        print(f'{TAB}Code committed to git: {CHECK}')
+    
     
 def check_workstation_access():
     if wa.get() == 0:
@@ -124,7 +134,7 @@ def check_workstation_access():
         ## the next line is intended to trigger an immediate error and return to the IPython command line
         waput()
     else:
-        print(f'{TAB}Channel access enabled: {CHECK}')
+        print(f'{TAB}Channel access is enabled: {CHECK}')
         
 def check_lan():
     freakout = 0
@@ -142,7 +152,7 @@ def check_lan():
         ## the next line is intended to trigger an immediate error and return to the IPython command line
         waput()
     else:
-        print(f'{TAB}Servers on LAN are accessible: {CHECK}')
+        print(f'{TAB}IOC servers are accessible: {CHECK}')
         
         
 def check_profile_branch():
@@ -162,10 +172,10 @@ def check_profile_branch():
     
 def check_directory(dir, desc):
     if os.path.isdir(dir):
-        print(f'{TAB}{desc.capitalize()} directory {dir}: {CHECK}')
+        print(f'{TAB}{desc.capitalize()} folder {dir}: {CHECK}')
         return True
     else:
-        print(f'{TAB}Making {desc} directory {dir}')
+        print(f'{TAB}Making {desc} folder {dir}')
         os.mkdir(dir)
         return False
 
@@ -180,18 +190,18 @@ def initialize_data_directories():
     check_directory(workspace, 'workspace')
     for sub in ('Staff', 'Visitors'):
         folder = f'{workspace}/{sub}'
-        check_directory(folder, 'data')
+        check_directory(folder, 'Working')
 
 
-def initialize_lustre():
-    '''Check if a the Lustre mount point for data directories is mounted.
+def initialize_nfs():
+    '''Check if a the NFS data directories are available.
     If not, complain on screen.
 
     '''
-    if os.path.ismount(LUSTRE_ROOT_BMM):
-        print(f'{TAB}Found Lustre mount point: {CHECK}')
+    if os.path.isdir(NFS_ROOT_BMM):
+        print(f'{TAB}Found NFS folders: {CHECK}')
     else:
-        error_msg(f'{TAB}*** Uh oh! {LUSTRE_ROOT_BMM} is not mounted!')
+        error_msg(f'{TAB}*** Uh oh! {NFS_ROOT_BMM} is not available!')
         print(f'{TAB}    Consult the DSSI support team for help.')
         print(f'{TAB}    (Now issuing a command that will fail and return to the command line.)')
         ## the next line is intended to trigger an immediate error and return to the IPython command line
@@ -201,7 +211,7 @@ def initialize_lustre():
 
 def initialize_secrets():
     '''Check that the Slack secret files are in their expected locations.
-    If not, copy them from Lustre at /nsls2/data/bmm/XAS/secrets.
+    If not, copy them from NFS at /nsls2/data/bmm/XAS/secrets.
 
     '''
     STARTUP = os.path.join(startup_dir, 'BMM')

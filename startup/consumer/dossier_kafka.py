@@ -51,9 +51,9 @@ def log_entry(logger, message):
     #if logger.name == 'BMM file manager logger' or logger.name == 'bluesky_kafka':
     #print(message)
     post_to_slack(message)
-    echo_slack(text = message,
-               icon = 'message',
-               rid  = None )
+    # echo_slack(text = message,
+    #            icon = 'message',
+    #            rid  = None )
     logger.info(message)
 
 
@@ -152,7 +152,8 @@ class BMMDossier():
     uidlist = []
     force_seqnumber = None
     stub = ''
-
+    dossier_location = 'dossier'
+    
     def set_parameters(self, **kwargs):
         '''Set dossier parameters from strings in the Kafka message.
 
@@ -274,7 +275,9 @@ class BMMDossier():
         
         thiscontent = ''
         pfolder = experiment_folder(catalog, self.uidlist[0])
-
+        self.folder = pfolder
+        #self.dossier_location = '.reports'
+        
         if stub is None:
             stub = self.stub
         if stub is None:
@@ -430,13 +433,14 @@ class BMMDossier():
                                                comment       = XDI['_user']['comment'],
                                                seqstart      = datetime.datetime.fromtimestamp(metadata['start']['time']).strftime('%A, %B %d, %Y %I:%M %p'),
                                                seqend        = seqend,
+                                               detx          = round(float(baseline['xafs_detx'][0])),
                                                
                                                e0            = '%.1f' % edge_energy(XDI['Element']['symbol'], XDI['Element']['edge']),
                                                edge          = XDI['Element']['edge'],
                                                element       = self.element_text(XDI['Element']['symbol']),
                                                mode          = XDI['_user']['mode'],
-                                               flux          = f'{numpy.mean(ion.flux(ee["dcm_energy"], ee["I0"])):.2g}'.replace('e+', ' x 10^'),
-                                               bounds        = ", ".join(map(str, XDI['_user']['bounds_given'])),
+                                               flux          = f'{numpy.mean(ion.flux(ee["dcm_energy"], ee["I0"])):.2g}</sup>'.replace('e+', ' × 10<sup>'),
+                                               bounds        = "  ".join(map(str, XDI['_user']['bounds_given'])),
                                                steps         = XDI['_user']['steps'],
                                                times         = XDI['_user']['times'],
                                                reference     = re.sub(r'(\d+)', r'<sub>\1</sub>', this_ref),
@@ -515,15 +519,64 @@ class BMMDossier():
         thiscontent += ''.join(content).format(stub = stub,
                                                now = datetime.datetime.now().strftime('%A, %B %d, %Y %I:%M %p'))
 
-        
+
+
+        ## determine names of output dossier files
+        basename     = XDI['_user']['filename']
+        htmlfilename = os.path.join(pfolder, self.dossier_location, XDI['_user']['filename']+'-01.html')
+        if self.force_seqnumber is not None:
+            seqnumber = self.force_seqnumber
+        else:
+            seqnumber = 1
+            if os.path.isfile(htmlfilename):
+                seqnumber = 2
+                while os.path.isfile(os.path.join(pfolder, self.dossier_location, "%s-%2.2d.html" % (XDI['_user']['filename'],seqnumber))):
+                    seqnumber += 1
+        basename     = "%s-%2.2d" % (XDI['_user']['filename'],seqnumber)
+        htmlfilename = os.path.join(pfolder, self.dossier_location, "%s-%2.2d.html" % (XDI['_user']['filename'],seqnumber))
+        rkvs.set('BMM:dossier:seqnumber', seqnumber)
+            
+        ## sanity check the "report ID" (used to link to correct position in messagelog.html
+        if self.rid is None: self.rid=''
+
+
         ## worry about numbering!!
-        htmlfilename = os.path.join(pfolder, '.reports', f'{stub}.html')
+        #htmlfilename = os.path.join(pfolder, self.dossier_location, f'{stub}.html')
         with open(htmlfilename, 'w') as o:
             o.write(thiscontent)
         
-        log_entry(logger, f'wrote new-style XAS dossier to {htmlfilename}')
+        log_entry(logger, f':notebook: wrote new-style XAS dossier to {htmlfilename}')
+
+        self.manifest_file = os.path.join(pfolder, self.dossier_location, 'MANIFEST')
+        manifest = open(self.manifest_file, 'a')
+        manifest.write(f'xafs␣{htmlfilename}\n')
+        manifest.close()
+        self.new_manifest(scantype='XAFS', startdate=XDI['_user']['startdate'])
+
         
 
+    def new_manifest(self, scantype='XAFS', startdate=''):
+        '''Update the scan manifest and the corresponding static html file.'''
+        with open(self.manifest_file) as f:
+            lines = [line.rstrip('\n') for line in f]
+
+        experimentlist = ''
+        for l in lines:
+            (scantype, fname) = l.split('␣')
+            if not os.path.isfile(fname):
+                continue
+            this = os.path.basename(fname)
+            experimentlist += f'          <li>{scantype}: <a href="./{this}">{this}</a></li>\n'
+
+        with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'manifest.tmpl')) as f:
+            content = f.readlines()
+        indexfile = os.path.join(self.folder, self.dossier_location, '00INDEX.html')
+        o = open(indexfile, 'w')
+        o.write(''.join(content).format(date           = startdate,
+                                        experimentlist = experimentlist,))
+        o.close()
+
+        
     def baseline_table(self, baseline, tab='    '):
 
         text = ''
@@ -917,7 +970,7 @@ class BMMDossier():
             log_entry(logger, f':warning: failed to write dossier file {htmlfilename}\n' + str(E))
             traceback.print_exc()
 
-        self.manifest_file = os.path.join(folder, 'dossier', 'MANIFEST')            
+        self.manifest_file = os.path.join(folder, 'dossier', 'MANIFEST')
         manifest = open(self.manifest_file, 'a')
         manifest.write(f'xafs␣{htmlfilename}\n')
         manifest.close()
