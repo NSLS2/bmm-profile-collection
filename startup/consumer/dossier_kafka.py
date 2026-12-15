@@ -203,9 +203,9 @@ class BMMDossier():
     def get_xrf_datum(self, is_sql, record, element):
         if is_sql is True:
             if 'SDD' in element:  # this is an ROI value
-                return int( numpy.array(record[element].read()).sum() )
+                return int( numpy.array(record[element]).sum() )
             else:                 # this is an MCA spectrum and we want the sum
-                return int(record[element].read()[0])
+                return int(record[element][0])
         else:
             if 'SDD' in element:  # this is an ROI value
                 #return 0          # mongo is currently with the wrong shape (10/14/26)
@@ -219,7 +219,7 @@ class BMMDossier():
 
         is_sql = catalog.is_sql
         if is_sql is True:
-            xrf_record = catalog[xrfuid].primary
+            xrf_record = catalog[xrfuid].primary.read()
         else:
             xrf_record = catalog[xrfuid].primary['data']
 
@@ -268,11 +268,18 @@ class BMMDossier():
             
                 
     def new_dossier(self, catalog=None, stub=None, logger=None):
+        verbose = True
         metadata  = catalog[self.uidlist[0]].metadata
         XDI       = metadata['start']['XDI']
+        #this_el   = XDI["Element"]["symbol"]
         baseline  = catalog[self.uidlist[0]].baseline.read()
-        firstscan = catalog[self.uidlist[0]].primary['data']
+        if verbose: print(f"before firstscan {datetime.datetime.now()}")                
+        if catalog.is_sql is True:
+            firstscan = catalog[self.uidlist[0]].primary
+        else:
+            firstscan = catalog[self.uidlist[0]].primary['data']
         
+        if verbose: print(f"after firstscan {datetime.datetime.now()}")                
         thiscontent = ''
         pfolder = experiment_folder(catalog, self.uidlist[0])
         self.folder = pfolder
@@ -287,6 +294,7 @@ class BMMDossier():
             self.rid='__nolink__'
 
             
+        if verbose: print(f"top {datetime.datetime.now()}")                
         ## top of HTML file
         with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'dossier_top.tmpl')) as f:
             content = f.readlines()
@@ -297,6 +305,7 @@ class BMMDossier():
         basename = XDI['_user']['filename']
 
 
+        if verbose: print(f"data {datetime.datetime.now()}")                
         ################################################################################
         #data plots section
         with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'dossier_snapshots.tmpl')) as f:
@@ -304,6 +313,7 @@ class BMMDossier():
         thiscontent += ''.join(content).format(stub = stub,
                                                kind = 'Measured data')
 
+        if verbose: print(f"cameras {datetime.datetime.now()}")                
         with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'dossier_onecamera_nouid.tmpl')) as f:
             content = f.readlines()
         thiscontent += ''.join(content).format(stub = stub,
@@ -321,7 +331,7 @@ class BMMDossier():
 
 
         if results['xrf_uid'] != '':
-            print(f"before XRF {datetime.datetime.now()}")                
+            if verbose: print(f"before XRF {datetime.datetime.now()}")                
             rois, ocrs = self.get_rois_ocrs(catalog, XDI['_snapshots']['xrf_uid'], XDI["Element"]["symbol"])
             with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'dossier_onecamera.tmpl')) as f:
                 content = f.readlines()
@@ -334,7 +344,7 @@ class BMMDossier():
                                                    line1       = 'Total counts: ' + ', '.join(map(str,ocrs)),
                                                    line2       = f'{XDI["Element"]["symbol"]} counts: ' + ', '.join(map(str,rois)),
             )
-            print(f"after XRF {datetime.datetime.now()}")                
+            if verbose: print(f"after XRF {datetime.datetime.now()}")                
         with open(os.path.join(startup_dir, 'consumer', 'xas_tmpl', 'dossier_snapshots_end.tmpl')) as f:
             content = f.readlines()
         thiscontent += ''.join(content).format(stub = stub,)

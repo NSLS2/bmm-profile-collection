@@ -259,25 +259,46 @@ def peakfit(catalog=None, uid=None, motor=None, signal='I0', choice='peak', spin
 
     top = 0
 
+    ## take care to only grab the scalars, reading the arrays from the
+    ## XSpress3 HDF5 data asset is very time consuming and not needed
+    ## by this function
+    columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor]
+    if signal.capitalize() == 'If':
+        el = catalog[uid].start['XDI']["Element"]["symbol"]
+        which = catalog[uid].start['detectors']
+        if '4-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4']
+        elif '1-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1']
+        elif '5-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4', el+'8']
+        elif '7-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4', el+'5', el+'6', el+'7']
+            
+        
+    
     ## be sure that the stop document is written
-    print(f"fetching data {datetime.datetime.now()}")
+    print(f"fetching data {datetime.datetime.now()} {motor}")
     table, dwti, i0, count = None, None, None, 0
     while dwti is None:
         try:
             if catalog.is_sql is True:
-                table  = catalog[uid].primary.read()
+                table  = catalog[uid].primary.read(columns)
             else:
                 table  = catalog[uid].primary['data']
             if 'dwti_dwell_time' in table:
                 dwti = array(table['dwti_dwell_time'])
             #if 'I0' in table:
             #    i0 = array(table['i0'])
+            #print(uid)
+            #print(table)
         except:
             pass
         if table is not None: # and i0 is not None:
             break
         count  += 1
-        if count >= 9:
+        if count >= 7:
+            print('giving up in peakfit :(')
             return
         this_pause = 0.1 * 2**count
         print(f"retrying table read in peakfit {count = }, {this_pause = }", flush=True)

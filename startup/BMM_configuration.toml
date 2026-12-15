@@ -198,6 +198,9 @@ kafka_description                       = "kafka server and port number"
 tiled                                   = "https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/migration"
 tiled_description                       = "Tiled server for the writing client"
 
+tiled_mongo                             = "https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw"
+tiled_mongo_description                 = "Tiled server for the writing client"
+
 qs                                      = "https://qserver.nsls2.bnl.gov/bmm"
 qs_description                          = "Queue Server virtual machine address"
 

@@ -122,12 +122,12 @@ nslsii.configure_bluesky_json_logging(RE=RE, extra_loggers=['bmm_tools'])
 
 RE.unsubscribe(0)  # remove databroker, which was subscribed first by configure_base
 
-tiled_writing_client = from_uri(profile_configuration['services']['tiled'],
+tiled_writing_client = from_uri(profile_configuration['services']['tiled_mongo'],
                                 api_key=os.environ["TILED_BLUESKY_WRITING_API_KEY_BMM"])
 tiled_writing_client.context.http_client.headers['tiled-qos'] = 'acquisition'
 
 tiled_inserter = TiledInserter(tiled_writing_client, 'bmm',
-                               backup_directory=f"{TILED_BACKUP_ROOT}/migration",
+                               backup_directory=f"{TILED_BACKUP_ROOT}/raw",
                                backup_dictionary=None)
 tiled_inserter = BufferingWrapper(tiled_inserter)
 
@@ -174,8 +174,9 @@ print()
 if not is_re_worker_active():
     cprint('[cyan]Connecting to Tiled: bmm_catalog, db[/cyan]')
     from tiled.client import from_uri
-    bmm_catalog = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/migration')
-    bmm_mongo = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw')
+    bmm_catalog = from_uri('https://tiled.nsls2.bnl.gov')['bmm/migration']
+    bmm_mongo = from_uri('https://tiled.nsls2.bnl.gov')['bmm/raw']
+    #bmm_mongo = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw')
     bmm_catalog.context.http_client.headers['tiled-qos'] = 'acquisition'
     db = Broker(bmm_catalog)
 

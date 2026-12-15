@@ -1,3 +1,4 @@
+from rich import print as cprint
 
 try:
     from bluesky_queueserver import is_re_worker_active
@@ -14,16 +15,13 @@ from bluesky.plan_stubs import mv, mvr
 from .base import *
 
 # Setup Tiled writing clients
-#from .tiled import *
+from .tiled import *
 
 # kafka worker (this is imported early -- MANY things rely on talking via kafka)
 from .kafka import kafka
 
 # define/initialize BMMuser, define ROI object
 from .bmm import *
-
-# stub for bluesky widgets
-#from .bw import *
 
 # define motor groups and individual motors, ancillary motor functionality
 from .motors import *
@@ -66,11 +64,19 @@ if not is_re_worker_active():
     #import databroker.mongo_normalized
     #warnings.filterwarnings("ignore", module='databroker.mongo_normalized')
 
+# if BMMuser.element is not None and with_xspress3 is True: # make sure Xspress3 is configured to measure from the correct ROI
+#     show_edges()
+#     print('')
+    
+if bmm_catalog.is_sql is True:
+    cprint(f'\n[cyan]Using SQL-backed tiled:[/cyan] [bold black]{bmm_catalog.uri}[/bold black]')
+else:
+    cprint(f'\n[cyan]Using Mongo-backed tiled:[/cyan] [bold black]{bmm_catalog.uri}[/bold black]')
 
 #from BMM.user_ns.bmm import whoami
 if BMMuser.trigger is True:     # provide feedback if importing persistent user information 
-    if BMMuser.element is not None and with_xspress3 is True: # make sure Xspress3 is configured to measure from the correct ROI
-        show_edges()
     print('')
     whoami()
     BMMuser.trigger = False
+
+    
