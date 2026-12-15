@@ -195,7 +195,7 @@ bmm_redis_description                   = "redis database number for BMM state i
 kafka                                   = "kafka1.nsls2.bnl.gov:9092"
 kafka_description                       = "kafka server and port number"
 
-tiled                                   = "https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw"
+tiled                                   = "https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/migration"
 tiled_description                       = "Tiled server for the writing client"
 
 qs                                      = "https://qserver.nsls2.bnl.gov/bmm"

@@ -5,6 +5,8 @@
 ## This uses some concepts swiped from bsui's start-up script
 ######################################################################
 
+CONDA_OVERRIDE_CUDA=12.8
+
 . /etc/profile.d/bluesky.sh 
 cd /home/xf06bm/.ipython/profile_collection/startup/consumer
 

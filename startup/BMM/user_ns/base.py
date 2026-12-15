@@ -127,7 +127,7 @@ tiled_writing_client = from_uri(profile_configuration['services']['tiled'],
 tiled_writing_client.context.http_client.headers['tiled-qos'] = 'acquisition'
 
 tiled_inserter = TiledInserter(tiled_writing_client, 'bmm',
-                               backup_directory=f"{TILED_BACKUP_ROOT}/raw",
+                               backup_directory=f"{TILED_BACKUP_ROOT}/migration",
                                backup_dictionary=None)
 tiled_inserter = BufferingWrapper(tiled_inserter)
 
@@ -174,8 +174,8 @@ print()
 if not is_re_worker_active():
     cprint('[cyan]Connecting to Tiled: bmm_catalog, db[/cyan]')
     from tiled.client import from_uri
-    #bmm_catalog = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/migration')
-    bmm_catalog = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw')
+    bmm_catalog = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/migration')
+    bmm_mongo = from_uri('https://tiled.nsls2.bnl.gov/api/v1/metadata/bmm/raw')
     bmm_catalog.context.http_client.headers['tiled-qos'] = 'acquisition'
     db = Broker(bmm_catalog)
 
