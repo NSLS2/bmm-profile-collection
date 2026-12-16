@@ -2,11 +2,11 @@
 import os, gzip, datetime
 from matplotlib import get_backend
 
-from BMM.larch_interface import Pandrosus, Kekropidai, plt
+from bmm_tools.tools.larch_interface import Pandrosus, Kekropidai, plt
 from larch.io import create_athena
 
 from slack import img_to_slack, post_to_slack
-from tools import experiment_folder, profile_configuration, rkvs
+from tools import experiment_folder, profile_configuration, rkvs, appropriate_columns
 
 # import redis
 # bmm_redis = profile_configuration['services']['bmm_redis']
@@ -67,6 +67,7 @@ class XAFSSequence():
         if self.ongoing is not True:
             print('add called, but no sequence started')
             return
+        print(f"adding data to sequence {datetime.datetime.now()}")
         self.uidlist.append(uid)
         this = Pandrosus()
         this.element, this.edge, this.db = self.element, self.edge, self.catalog
@@ -75,9 +76,12 @@ class XAFSSequence():
         else:
             this.folder = self.workspace
 
-        this.fetch(uid, mode=self.mode)
+        columns = appropriate_columns(self.catalog, uid, self.catalog[uid].start['XDI']['_mode'][0] == 'fluorescence')
+        columns.append('dcm_energy')
+        this.fetch(uid, mode=self.mode, columns=columns)
         self.panlist.append(this)
         self.kek.add(this)
+        print(f"done adding data to sequence {datetime.datetime.now()}")
         if len(self.uidlist) != self.repetitions:
             if self.fig is not None:
                 plt.close(self.fig.number)
@@ -128,7 +132,7 @@ class XAFSSequence():
             toplot.title = f"Sequence: {name}  {len(self.uidlist)}/{self.repetitions}"
         else:
             toplot.title = f"Sequence ended: {name}  {len(self.uidlist)} scans"
-        if len(toplot.group.energy) > 100:
+        if len(toplot.group.energy) > 150:
             self.fig = toplot.triplot()
         else:
             self.fig = toplot.plot_xmu()
@@ -178,6 +182,8 @@ class XAFSSequence():
         ## numbering of the live plot and triplot images with
         ## the sequence numbering of the dossier itself
         seqnumber = int(rkvs.get('BMM:dossier:seqnumber').decode('utf-8'))
+        if filename is None:
+            return
         print(datetime.datetime.now())
         ok = self.merge(filename=filename, seqnumber=seqnumber)
         print(datetime.datetime.now())

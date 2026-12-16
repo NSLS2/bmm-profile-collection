@@ -25,7 +25,7 @@ from BMM.user_ns.bmm  import BMMuser
 
 from BMM.user_ns.base import profile_configuration
 try:
-    from BMM.larch_interface import Pandrosus
+    from bmm_tools.tools.larch_interface import Pandrosus
 except:
     Pandrosus = None
     

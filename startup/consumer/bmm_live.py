@@ -1165,7 +1165,14 @@ class XRF():
 
     def quickplot(self, add=True, only=None, energy=7112, el='Fe', ed='K', roi_min=626, roi_size=32):
         sdd_primary = profile_configuration['sdd']['primary']
-        plt.clf()
+        try:
+            if 'XRF Spectrum' in plt.gcf().axes[0].get_title():
+                plt.gcf()
+                plt.clf()
+            else:
+                plt.figure()
+        except:
+            plt.gcf()
         plt.xlabel('Energy  (eV)')
         plt.ylabel('counts')
         plt.grid(which='major', axis='both')

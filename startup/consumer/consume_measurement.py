@@ -12,7 +12,7 @@ crudehack.reverse()
 for x in crudehack:
     sys.path.insert(2,x)
 
-pprint.pprint(sys.path)
+#pprint.pprint(sys.path)
 
 #from bluesky_kafka import RemoteDispatcher
 from bluesky_kafka.consume import BasicConsumer
@@ -420,7 +420,7 @@ def plot_from_kafka_messages(beamline_acronym):
         print('\n\nExiting Kafka consumer (plotting tool)')
         return()
 
-print(sys.path)
+#print(sys.path)
 print(f'{bmm_catalog.is_sql = }')
 print(f'{bmm_catalog.uri = }')
 print('Ready to receive documents...')

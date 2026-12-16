@@ -1085,8 +1085,7 @@ def xafs(inifile=None, **kwargs):
                 except Exception as e:
                     error_msg(f'Tiled buffers did not drain (local message, BMM/xafs.py, xafs): {e}')
 
-                kafka.message({'xafs_sequence'      :'add',
-                               'uid'                : uid})
+                kafka.message({'xafs_sequence' :'add', 'uid' : uid})
                 
                 if plotting_mode(p['mode']) in ('fluorescence', 'yield', 'pilatus'):  # dante???
                     hdf5_uid = xs.hdf5.file_name.get()

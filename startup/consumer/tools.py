@@ -249,6 +249,25 @@ def file_exists(folder, filename, start, stop, number):
         print(f'"{filename}" not found in {folder} in range {start} - {stop}.')
 
 
+def appropriate_columns(catalog, uid, fluo):
+    '''Take care to only grab the scalars.  Reading the arrays from the
+    XSpress3 HDF5 data asset is very time consuming and not needed by
+    this function
+
+    '''
+    columns = ['I0', 'It', 'Ir', 'dwti_dwell_time']
+    if fluo is True:
+        el = catalog[uid].start['XDI']["Element"]["symbol"]
+        which = catalog[uid].start['detectors']
+        if '4-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', el+'1', el+'2', el+'3', el+'4']
+        elif '1-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', el+'1']
+        elif '5-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', el+'1', el+'2', el+'3', el+'4', el+'8']
+        elif '7-element SDD' in which:
+            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', el+'1', el+'2', el+'3', el+'4', el+'5', el+'6', el+'7']
+    return columns
 
 
 def peakfit(catalog=None, uid=None, motor=None, signal='I0', choice='peak', spinner=None, rate=False, ga=None):
@@ -258,24 +277,8 @@ def peakfit(catalog=None, uid=None, motor=None, signal='I0', choice='peak', spin
         print(f'last UID was {uid}')
 
     top = 0
-
-    ## take care to only grab the scalars, reading the arrays from the
-    ## XSpress3 HDF5 data asset is very time consuming and not needed
-    ## by this function
-    columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor]
-    if signal.capitalize() == 'If':
-        el = catalog[uid].start['XDI']["Element"]["symbol"]
-        which = catalog[uid].start['detectors']
-        if '4-element SDD' in which:
-            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4']
-        elif '1-element SDD' in which:
-            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1']
-        elif '5-element SDD' in which:
-            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4', el+'8']
-        elif '7-element SDD' in which:
-            columns = ['I0', 'It', 'Ir', 'dwti_dwell_time', motor, el+'1', el+'2', el+'3', el+'4', el+'5', el+'6', el+'7']
-            
-        
+    columns = appropriate_columns(catalog, uid, signal.capitalize() == 'If')
+    columns.append(motor)
     
     ## be sure that the stop document is written
     print(f"fetching data {datetime.datetime.now()} {motor}")

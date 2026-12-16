@@ -369,7 +369,7 @@ from BMM.raster import raster #, difference_data
 
 if profile_configuration['experiments']['use_larch'] is True:
     run_report('\t'+'Larch')
-    from BMM.larch_interface import Pandrosus, Kekropidai
+    from bmm_tools.tools.larch_interface import Pandrosus, Kekropidai
     ## examples that only work at BMM...
     # se = Pandrosus()
     # se.fetch('8e293af3-811c-4e96-a4e5-733d0dc77dad', name\='Se metal', mode='transmission')

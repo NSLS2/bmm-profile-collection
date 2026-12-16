@@ -8,7 +8,7 @@ import numpy, os, h5py, xraylib, datetime, pandas
 from scipy.interpolate import interp1d
 from mendeleev import element
 
-from larch_interface import Pandrosus, Kekropidai
+from bmm_tools.tools.larch_interface import Pandrosus, Kekropidai
 from slack import img_to_slack, post_to_slack
 from tools import profile_configuration, element_regex1, element_regex8, rkvs
 
