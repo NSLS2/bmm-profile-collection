@@ -18,7 +18,7 @@ from .base import *
 from .tiled import *
 
 # kafka worker (this is imported early -- MANY things rely on talking via kafka)
-from .kafka import kafka
+from .kafka import kafka, close_plots
 
 # define/initialize BMMuser, define ROI object
 from .bmm import *

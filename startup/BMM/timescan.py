@@ -209,8 +209,7 @@ def sead(inifile=None, force=False, **kwargs):
         if not os.path.isfile(inifile):
             inifile = os.path.join(BMMuser.workspace, inifile)
             if not os.path.isfile(inifile):
-                print(inifile)
-                warning_msg('\n%s does not exist!  Bailing out....\n' % orig)
+                warning_msg(f'\nINI file {inifile} does not exist!  Bailing out....\n')
                 return(orig, -1)
         bold_msg('reading ini file: %s' % inifile)
         (p, f) = scan_metadata(inifile=inifile, **kwargs)

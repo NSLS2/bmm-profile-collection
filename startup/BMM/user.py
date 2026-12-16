@@ -306,6 +306,8 @@ class BMM_User(Borg):
         self.post_anacam    = False
         self.post_xrf       = False
 
+        self.xrf_full_table = False  # show all ROIs or only absorber/OCR
+        
         self.mouse_click    = None
         
         self.tweak_xas_time = 18.0  # this is a fudge factor to get XAS time approximation to work, see xafs_functions.py l.221
@@ -324,7 +326,8 @@ class BMM_User(Borg):
                              "macro_dryrun", "snapshots", "usbstick", "rockingcurve",
                              "htmlpage", "bothways", "channelcut", "ththth", "lims", "url",
                              "doi", "cif", "syns", "enable_live_plots",
-                             "post_webcam", "post_anacam", "post_usbcam1", "post_usbcam2", "post_xrf", "post_cam8", "post_cam9")
+                             "post_webcam", "post_anacam", "post_usbcam1", "post_usbcam2", "post_xrf", "post_cam8", "post_cam9",
+                             "xrf_full_table")
         self.bmm_none     = ("slack_channel", "extra_metadata")
         self.bmm_ignore   = ("motor_fault", "bounds", "steps", "times", "motor", "motor2",
                              "fig", "ax", "x", "y", "prev_fig", "prev_ax", 'display_img')

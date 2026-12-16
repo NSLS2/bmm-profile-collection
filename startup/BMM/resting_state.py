@@ -14,6 +14,7 @@ from BMM import user_ns as user_ns_module
 user_ns = vars(user_ns_module)
 
 from bmm_tools.tools.misc   import now
+from bmm_tools.tools.messages import boxedtext
 
 from BMM.logging        import BMM_msg_hook
 from BMM.workspace      import rkvs
@@ -106,9 +107,11 @@ def resting_state():
         xs1.channel08.get_mcaroi(mcaroi_number=16).total_rbv.kind = 'hinted'
     _locked_dwell_time.move(0.5)
     if pbs_di_a.get() < 0.25 or pbs_di_a.get() < 0.25:
-        cprint(f'\n[deep_pink2]The DI water flow rate through the pink beam stop is below 0.25 gallons/minute\nThis needs immediate attention![/deep_pink2]')
+        text = 'The DI water flow rate through the pink beam stop is below 0.25 gallons/minute.\nThis needs immediate attention!'
+        boxedtext(text, title='Attention!', color='deep_pink2')
     elif pbs_di_a.get() < 0.3 or pbs_di_a.get() < 0.3:
-        cprint(f'\n[yellow3]The DI water flow rate through the pink beam stop is below 0.3 gallons/minute.\nThis will need attention soon.[/yellow3]')
+        text = 'The DI water flow rate through the pink beam stop is below 0.3 gallons/minute.\nThis will need attention soon.'
+        boxedtext(text, title='Warning!', color='yellow3')
     
     
 def resting_state_plan():
@@ -158,9 +161,11 @@ def resting_state_plan():
         xs1.channel08.get_mcaroi(mcaroi_number=16).kind = 'hinted'
         xs1.channel08.get_mcaroi(mcaroi_number=16).total_rbv.kind = 'hinted'
     if pbs_di_a.get() < 0.25 or pbs_di_a.get() < 0.25:
-        cprint(f'\n[deep_pink2]The DI water flow rate through the pink beam stop is below 0.25 gallons/minute\nThis needs immediate attention![/deep_pink2]')
+        text = 'The DI water flow rate through the pink beam stop is below 0.25 gallons/minute.\nThis needs immediate attention!'
+        boxedtext(text, title='Attention!', color='deep_pink2')
     elif pbs_di_a.get() < 0.3 or pbs_di_a.get() < 0.3:
-        cprint(f'\n[yellow3]The DI water flow rate through the pink beam stop is below 0.3 gallons/minute.\nThis will need attention soon.[/yellow3]')
+        text = 'The DI water flow rate through the pink beam stop is below 0.3 gallons/minute.\nThis will need attention soon.'
+        boxedtext(text, title='Warning!', color='yellow3')
 
         
 

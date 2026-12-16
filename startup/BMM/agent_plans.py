@@ -7,7 +7,7 @@ from bluesky import plan_stubs as bps
 from BMM.edge import change_edge
 from BMM.user_ns.base import profile_configuration, startup_dir
 from BMM.user_ns.instruments import slits3
-from BMM.user_ns.motors import xafs_det
+from BMM.user_ns.motors import xafs_detx
 
 from bmm_tools.tools.messages import alert_msg, whisper
 
@@ -64,7 +64,7 @@ def agent_measure_single_edge(motor_x, x_position, motor_y, y_position, *, md=No
     yield from bps.mv(motor_x, x_position)
     _md = dict(x_position=motor_x.position, redis_element=element, redis_edge=edge)
     yield from bps.mv(motor_y, y_position)
-    _md["det_position"] = xafs_det.position
+    _md["det_position"] = xafs_detx.position
     _md.update(md or {})
     yield from xafs(comment=str(_md), **kwargs)
 
@@ -135,8 +135,8 @@ def agent_move_and_measure(
         yield from bps.mv(motor_x, elem1_x_position)
         _md = {f"{elements[0]}_position": motor_x.position}
         yield from bps.mv(motor_y, elem1_y_position)
-        yield from bps.mv(xafs_det, elem1_det_position)
-        _md[f"{elements[0]}_det_position"] = xafs_det.position
+        yield from bps.mv(xafs_detx, elem1_det_position)
+        _md[f"{elements[0]}_det_position"] = xafs_detx.position
         _md.update(md or {})
         #yield from bps.mv(slits3.vsize, 0.1)
         if rkvs.get("BMM:pds:element").decode("utf-8") != elements[0]:
@@ -149,8 +149,8 @@ def agent_move_and_measure(
         yield from bps.mv(motor_x, elem2_x_position)
         _md = {f"{elements[1]}_position": motor_x.position}
         yield from bps.mv(motor_y, elem2_y_position)
-        yield from bps.mv(xafs_det, elem2_det_position)
-        _md[f"{elements[1]}_det_position"] = xafs_det.position
+        yield from bps.mv(xafs_detx, elem2_det_position)
+        _md[f"{elements[1]}_det_position"] = xafs_detx.position
         _md.update(md or {})
         #yield from bps.mv(slits3.vsize, 0.3)
         if rkvs.get("BMM:pds:element").decode("utf-8") != elements[1]:
@@ -343,7 +343,7 @@ def CMS_driven_measurement(composition=None, distance=None, time=None, scantype=
 
             
             report(f'*CMS:* {scantype} measurement: {el} edge of sample {composition = }, {sample = }, {distance = }, {time = }', slack=config['slack'])
-            yield from mv(xafs_det, config['detector_distances'][el])
+            yield from mv(xafs_detx, config['detector_distances'][el])
             yield from mv(slits3.hsize, config['slits'][el][0])
             yield from mv(slits3.vsize, config['slits'][el][1])
             if BMMuser.element != el:
@@ -396,7 +396,6 @@ def CMS_driven_measurement(composition=None, distance=None, time=None, scantype=
     ga = user_ns['ga']
     xafs = user_ns['xafs']
     xafs_x, xafs_y, xafs_pitch, xafs_roll = user_ns['xafs_x'], user_ns['xafs_y'], user_ns['xafs_pitch'], user_ns['xafs_roll']
-    xafs_detx = user_ns['xafs_detx']
     slits3 = user_ns['slits3']
     BMMuser.prompt = False
 

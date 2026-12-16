@@ -4,13 +4,14 @@ from bluesky.plans import count
 from numpy import array, sqrt, log, ceil, floor
 from lmfit.models import ExponentialModel
 
-from bmm_tools.tools.messages import *  # error_msg et al. + boxedtext
-
 from BMM import user_ns as user_ns_module
 user_ns = vars(user_ns_module)
 
-#from BMM.resting_state  import resting_state_plan
-from BMM.user_ns.motors import xafs_det, xafs_x, xafs_detx, xafs_dety, xafs_detz
+from BMM.user_ns.base      import RE
+from BMM.user_ns.detectors import xs
+from BMM.user_ns.dwelltime import dwell_time
+from BMM.user_ns.motors    import xafs_x, xafs_detx, xafs_dety, xafs_detz
+
 
 class DetectorMount():
     def __init__(self):
@@ -75,8 +76,6 @@ def predict_detector_position(datatable=None, target=20500):
     return prediction
 
 def find_detector_position(start=205, inttime=0.1, verbose=True):
-    RE, xafs_det, dwell_time, xs = user_ns['RE'], user_ns['xafs_det'], user_ns['dwell_time'], user_ns['xs']
-
     RE.msg_hook = None
 
     # if step == 0:
@@ -90,7 +89,7 @@ def find_detector_position(start=205, inttime=0.1, verbose=True):
 
     datatable = []
     
-    yield from mv(xafs_det, start)
+    yield from mv(xafs_detx, start)
     yield from mv(dwell_time, inttime)
 
     yield from mv(xs.cam.acquire, 1)
@@ -99,27 +98,27 @@ def find_detector_position(start=205, inttime=0.1, verbose=True):
             float(xs.channel02.mcaroi16.total_rbv.get()),
             float(xs.channel03.mcaroi16.total_rbv.get()),
             float(xs.channel04.mcaroi16.total_rbv.get())]
-    datatable.append([xafs_det.position, *ocrs])
+    datatable.append([xafs_detx.position, *ocrs])
     if verbose:
-        print(' xafs_det  OCR 1     OCR 2     OCR 3     OCR 4   target      predictions')
+        print(' xafs_detx  OCR 1     OCR 2     OCR 3     OCR 4   target      predictions')
         print('=======================================================================================')
-        print(f' {xafs_det.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}')
+        print(f' {xafs_detx.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}')
     
     while all(y < toomuch for y in ocrs):
-        if xafs_det.position - xafs_det.llm.get() < 10:
+        if xafs_detx.position - xafs_detx.llm.get() < 10:
             step = -1
-        elif xafs_det.position - xafs_det.llm.get() < 30:
+        elif xafs_detx.position - xafs_detx.llm.get() < 30:
             step = -2
-        elif xafs_det.position - xafs_det.llm.get() < 80:
+        elif xafs_detx.position - xafs_detx.llm.get() < 80:
             step = -5
         else:
             step = -10
             
-        if xafs_det.position + step < xafs_det.llm.get():
+        if xafs_detx.position + step < xafs_detx.llm.get():
             description = 'closest possible'
-            whisper(f'the next step would go below the xafs_det soft limit ({xafs_det.llm.get()})')
+            whisper(f'the next step would go below the xafs_detx soft limit ({xafs_detx.llm.get()})')
             break
-        yield from mvr(xafs_det, step)
+        yield from mvr(xafs_detx, step)
 
         yield from mv(xs.cam.acquire, 1)
         time.sleep(1.5*inttime)
@@ -127,13 +126,13 @@ def find_detector_position(start=205, inttime=0.1, verbose=True):
                 float(xs.channel02.mcaroi16.total_rbv.get()),
                 float(xs.channel03.mcaroi16.total_rbv.get()),
                 float(xs.channel04.mcaroi16.total_rbv.get())]
-        datatable.append([xafs_det.position, *ocrs])
+        datatable.append([xafs_detx.position, *ocrs])
         if verbose:
             if len(datatable) > 5:
                 predictions = predict_detector_position(datatable, toomuch)
-                print(f' {xafs_det.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}  {predictions[0]}  {predictions[1]}  {predictions[2]}  {predictions[3]}')
+                print(f' {xafs_detx.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}  {predictions[0]}  {predictions[1]}  {predictions[2]}  {predictions[3]}')
             else:
-                print(f' {xafs_det.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}')
+                print(f' {xafs_detx.position:5.1f}   {ocrs[0]:8.1f}  {ocrs[1]:8.1f}  {ocrs[2]:8.1f}  {ocrs[3]:8.1f}  {toomuch}')
 
             
     if verbose:
@@ -149,6 +148,6 @@ def find_detector_position(start=205, inttime=0.1, verbose=True):
         
     yield from mv(dwell_time, 0.5)
     RE.msg_hook = BMM_msg_hook
-    print(f'\nfound {description} detector position at ' + go_msg(f'{xafs_det.position:5.1f}'))
+    print(f'\nfound {description} detector position at ' + go_msg(f'{xafs_detx.position:5.1f}'))
     #yield from resting_state_plan()
-    return xafs_det.position
+    return xafs_detx.position

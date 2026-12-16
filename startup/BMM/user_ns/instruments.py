@@ -453,9 +453,12 @@ def set_reference_wheel(position=None):
     xafs_ref.outer_position = position
     xafs_ref.inner_position = position + 26.5
     rkvs.set('BMM:ref:outer', position)
-    xafs_refx.llm.put(xafs_ref.outer_position - 11.5)
-    xafs_refx.hlm.put(xafs_ref.inner_position + 11.5)
-
+    try:
+        xafs_refx.llm.put(xafs_ref.outer_position - 11.5)
+        xafs_refx.hlm.put(xafs_ref.inner_position + 11.5)
+    except:
+        error_msg('xafs_refx is not connected (set_reference_wheel)')
+        
 if rkvs.get('BMM:ref:outer') is None:
     xafs_ref.outer_position = 0.0
     error_msg('\t\t\t\tReference wheel is not aligned!')
@@ -493,9 +496,9 @@ wmb.cleanup     = 'yield from xafs_wheel.reset()'
 # |___/ \____/  \_/ \____/ \____/ \_/  \___/\_| \_| \_|  |_/\___/ \___/\_| \_/ \_/   #
 ######################################################################################
 
-run_report('\tdetector mount')
-from BMM.detector_mount import DetectorMount  #, find_detector_position
-det = DetectorMount()
+# run_report('\tdetector mount')
+# from BMM.detector_mount import DetectorMount  #, find_detector_position
+# det = DetectorMount()
 
 
 

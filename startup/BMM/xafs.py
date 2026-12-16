@@ -32,19 +32,23 @@ from BMM.modes           import get_mode, describe_mode
 from BMM.motor_status    import motor_status
 from BMM.resting_state   import resting_state_plan
 from BMM.xafs_functions  import conventional_grid, sanitize_step_scan_parameters
+from BMM.workspace       import rkvs
 
 from bmm_tools.tools.periodictable import edge_energy, Z_number, element_name
 
 from BMM import user_ns as user_ns_module
 user_ns = vars(user_ns_module)
 
-from BMM.user_ns.base       import profile_configuration
-from BMM.user_ns.base       import bmm_catalog, WORKSPACE
-from BMM.user_ns.tiled      import flush_tiled
-from BMM.user_ns.dcm        import dcm
-from BMM.user_ns.dwelltime  import _locked_dwell_time, use_7element, use_4element, use_1element
-from BMM.user_ns.detectors  import quadem1, xs, xs1, xs4, xs7, ic0, ic1, ic2, pilatus, dante, ION_CHAMBERS, ic0
-from BMM.user_ns.suspenders import suspenders
+from BMM.user_ns.base        import profile_configuration, RE
+from BMM.user_ns.base        import bmm_catalog, WORKSPACE
+from BMM.user_ns.bmm         import BMMuser
+from BMM.user_ns.bmm_end     import ga
+from BMM.user_ns.tiled       import flush_tiled
+from BMM.user_ns.dcm         import dcm
+from BMM.user_ns.dwelltime   import _locked_dwell_time, use_7element, use_4element, use_1element, dwell_time
+from BMM.user_ns.detectors   import quadem1, xs, xs1, xs4, xs7, ic0, ic1, ic2, pilatus, dante, ION_CHAMBERS, ic0
+from BMM.user_ns.instruments import xafs_ref, xafs_wheel, linkam, lakeshore, gmb, refl
+from BMM.user_ns.suspenders  import suspenders
 
 try:
     from bluesky_queueserver import is_re_worker_active
@@ -87,10 +91,22 @@ def next_index(folder=None, stub=None, maxtries=7, verbose=False):
     if stub is None:
         error_msg('No stub supplied so next_index cannot determine the next data file number')
         return(None)
-    rkvs = user_ns['rkvs']
     rkvs.set('BMM:next_index', 'None')
+
+    # make sure that redis reports None
+    count = 0
+    answer = rkvs.get('BMM:next_index').decode('utf8')
+    while answer != 'None':
+        time.sleep(0.1*2**count)
+        answer = rkvs.get('BMM:next_index').decode('utf8')
+        count += 1
+        if verbose: print(f"{count = }, {answer = }")
+        if count > maxtries:
+            return(None)
+        
     kafka.message({'next_index': True, 'folder': folder, 'stub': stub})
-    time.sleep(4)
+
+    # wait until redis reports something other than None
     answer = rkvs.get('BMM:next_index').decode('utf8')
     count = 0
     if verbose: print(f"{count = }, {answer = }")
@@ -115,7 +131,7 @@ def next_index(folder=None, stub=None, maxtries=7, verbose=False):
     
 
 
-def scan_metadata(inifile=None, **kwargs):
+def scan_metadata(inifile=None, verbose=False, **kwargs):
     """Typical use is to specify an INI file, which contains all the
     metadata relevant to a set of scans.  This function is called with
     one argument:
@@ -189,7 +205,6 @@ def scan_metadata(inifile=None, **kwargs):
     #frame = inspect.currentframe()          # see https://stackoverflow.com/a/582206 and
     #args  = inspect.getargvalues(frame)[3]  # https://docs.python.org/3/library/inspect.html#inspect.getargvalues
 
-    BMMuser, dcm = user_ns['BMMuser'], user_ns['dcm']
     parameters = dict()
 
     if inifile is None:
@@ -199,11 +214,13 @@ def scan_metadata(inifile=None, **kwargs):
         error_msg(f'\nINI file ({inifile}) supplied to scan_metadata does not exist\n')
         return {}, {}
 
+    if verbose: print(f'scan_metadata: start                   {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     config = configparser.ConfigParser(interpolation=None)
     config.read_file(open(inifile))
 
     found = dict()
 
+    if verbose: print(f'scan_metadata: bounds steps times      {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- scan regions (what about kwargs???)
     for a in ('bounds', 'steps', 'times'):
         found[a] = False
@@ -236,6 +253,7 @@ def scan_metadata(inifile=None, **kwargs):
     if problem:
         return {}, {}
 
+    if verbose: print(f'scan_metadata: strings                 {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- strings
     for a in ('folder', 'element', 'edge', 'filename', 'comment',
               'mode', 'sample', 'prep', 'url', 'doi', 'cif'): # , 'experimenters'
@@ -252,6 +270,7 @@ def scan_metadata(inifile=None, **kwargs):
 
     parameters['mode'] = parameters['mode'].lower()
     
+    if verbose: print(f'scan_metadata: start parameter         {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- start value
     if 'start' not in kwargs:
         try:
@@ -264,7 +283,7 @@ def scan_metadata(inifile=None, **kwargs):
         found['start'] = True
     try:
         if parameters['start'] == 'next':
-            parameters['start'] = next_index(stub=parameters['filename'])
+            parameters['start'] = next_index(stub=parameters['filename'], verbose=verbose)
         else:
             parameters['start'] = int(parameters['start'])
     except ValueError:
@@ -272,6 +291,7 @@ def scan_metadata(inifile=None, **kwargs):
         parameters['start'] = -1
         found['start'] = False
 
+    if verbose: print(f'scan_metadata: integers                {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- integers
     for a in ('nscans', 'npoints'):
         found[a] = False
@@ -285,6 +305,7 @@ def scan_metadata(inifile=None, **kwargs):
             parameters[a] = int(kwargs[a])
             found[a] = True
 
+    if verbose: print(f'scan_metadata: floats                  {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- floats
     for a in ('e0', 'energy', 'inttime', 'dwell', 'delay'):
         found[a] = False
@@ -298,6 +319,7 @@ def scan_metadata(inifile=None, **kwargs):
             parameters[a] = float(kwargs[a])
             found[a] = True
 
+    if verbose: print(f'scan_metadata: booleans                {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     ## ----- booleans
     for a in ('snapshots', 'htmlpage', 'lims', 'bothways', 'channelcut', 'usbstick', 'rockingcurve', 'ththth', 'shutter'):
         found[a] = False
@@ -334,6 +356,7 @@ def scan_metadata(inifile=None, **kwargs):
             error_msg('\nThe %s %s edge is at %.1f, which is BELOW the measurement range for BMM\n' %
                       (parameters['element'], parameters['edge'], parameters['e0']))
             return {}, {}
+    if verbose: print(f'scan_metadata: done                    {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
 
             
     return parameters, found
@@ -344,7 +367,6 @@ def channelcut_energy(e0, bounds, ththth):
     '''From the scan parameters, find the energy at the center of the angular range of the scan.
     If the center of the angular range is too close to (or below) e0, use 50 eV above e0.
     '''
-    dcm = user_ns['dcm']
     for i,s in enumerate(bounds):
         if type(s) is str:
             this = float(s[:-1])
@@ -372,7 +394,6 @@ def attain_energy_position(value):
 
     Returns True for success, False for failure
     '''
-    BMMuser = user_ns['BMMuser']
     print(f'Attaining target energy ({value}, starting at {dcm.energy.position:.3f}) ...')
     if dcm.bragg.enc_lss.get() != 0:
         dcm.bragg.clear_encoder_loss()
@@ -655,7 +676,7 @@ def xafs(inifile=None, **kwargs):
                 addition = '      %-13s : %-50s\n' % (k,v)
                 text = text + addition.rstrip() + '\n'
             for k in ('post_webcam', 'post_anacam', 'post_usbcam1', 'post_usbcam2', 'post_xrf', 'post_cam8', 'post_cam9'):
-                addition = '      %-13s : %-50s\n' % (k,getattr(user_ns['BMMuser'], k))
+                addition = '      %-13s : %-50s\n' % (k,getattr(BMMuser, k))
                 text = text + addition.rstrip() + '\n'
             boxedtext(text, title='How does this look?', color='green')
 
@@ -883,8 +904,8 @@ def xafs(inifile=None, **kwargs):
                            'mode'          : p['mode'],
                            'with_yield'    : with_yield})
             refmat = 'none'
-            if p["element"] in user_ns['xafs_ref'].mapping:
-                refmat = user_ns['xafs_ref'].mapping[p["element"]][3]
+            if p["element"] in xafs_ref.mapping:
+                refmat = xafs_ref.mapping[p["element"]][3]
             sample = p['sample']
             if len(sample) > 50:
                 sample = sample[:45] + ' ...'
@@ -1206,16 +1227,6 @@ def xafs(inifile=None, **kwargs):
         yield from mv(dcm.pitch.kill_cmd, 1)
         yield from mv(dcm.roll.kill_cmd, 1)
 
-    RE, BMMuser, dcm, dwell_time = user_ns['RE'], user_ns['BMMuser'], user_ns['dcm'], user_ns['dwell_time']
-    ##dcm_bragg, dcm_pitch, dcm_roll, dcm_x = user_ns['dcm_bragg'], user_ns['dcm_pitch'], user_ns['dcm_roll'], user_ns['dcm_x']
-    xafs_wheel, ga, linkam, gmb, lakeshore = user_ns['xafs_wheel'], user_ns['ga'], user_ns['linkam'], user_ns['gmb'], user_ns['lakeshore']
-    refl = user_ns['refl']
-    rkvs = user_ns['rkvs']
-
-    try:
-        dualio = user_ns['dualio']
-    except:
-        pass
     
     ######################################################################
     # this is a tool for verifying a macro.  this replaces an xafs scan  #
@@ -1324,7 +1335,6 @@ def xanes(filename=None, step=2):
        step size in eV, default is 2 eV
 
     '''
-    rkvs = user_ns['rkvs']
     params = {'bounds' : '-30 -10 20 40', 'steps' : f'5 {step} {step*2}', 'times': '0.5 0.5 0.5'}
     el = rkvs.get("BMM:pds:element").decode("utf-8")
     ed = rkvs.get("BMM:pds:edge").decode("utf-8")
@@ -1332,10 +1342,10 @@ def xanes(filename=None, step=2):
         filename = f'{el}-{ed}-testXANES'
     comment = 'quick-n-dirty XANES scan'
     yield from xafs(DEFAULT_INI, filename=filename, element=el, sample=comment, prep=comment, comment=comment,
-                    mode='fluorescence', edge=ed, experimenters=user_ns['BMMuser'].experimenters, snapshots=False, copy=False, **params)
+                    mode='fluorescence', edge=ed, experimenters=BMMuser.experimenters, snapshots=False, copy=False, **params)
     
 
-def howlong(inifile=None, interactive=True, **kwargs):
+def howlong(inifile=None, interactive=True, verbose=False, **kwargs):
     '''
     Estimate how long the scan sequence in an XAFS control file will take.
     Parameters from control file are composable via kwargs.
@@ -1358,7 +1368,6 @@ def howlong(inifile=None, interactive=True, **kwargs):
     ## this allows something like RE(xafs('myscan.ini')) -- short 'n' sweet
     if is_re_worker_active():
         inifile = '/opt/bluesky/things/scan.ini'
-    BMMuser = user_ns['BMMuser']
     if inifile is None:
         inifile = present_options('ini')
     if inifile is None:
@@ -1369,18 +1378,22 @@ def howlong(inifile=None, interactive=True, **kwargs):
     if not os.path.isfile(inifile):
         inifile = os.path.join(BMMuser.workspace, inifile)
         if not os.path.isfile(inifile):
-            warning_msg('\n%s does not exist!  Bailing out....\n' % orig)
+            warning_msg(f'\nINI file {inifile} does not exist!  Bailing out....\n')
             return(orig, -1)
     bold_msg('reading ini file: %s' % inifile)
-    (p, f) = scan_metadata(inifile=inifile, **kwargs)
+    if verbose: print(f'start                   {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
+    (p, f) = scan_metadata(inifile=inifile, verbose=verbose, **kwargs)
+    if verbose: print(f'after scan_metadata     {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     if not p:
         error_msg('%s could not be read as an XAFS control file\n' % inifile)
         return(orig, -1)
     (ok, missing) = ini_sanity(f)
+    if verbose: print(f'after ini_sanity        {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     if not ok:
         error_msg('\nThe following keywords are missing from your INI file: '), '%s\n' % str.join(', ', missing)
         return(orig, -1)
     (energy_grid, time_grid, approx_time, delta) = conventional_grid(p['bounds'], p['steps'], p['times'], e0=p['e0'], element=p['element'], edge=p['edge'], ththth=p['ththth'])
+    if verbose: print(f'after conventional_grid {datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")}')
     #if delta == 0:
     text = f'One scan of {len(energy_grid)} points will take about {approx_time:.1f} minutes\n'
     text +=f'The sequence of {inflect("scan", p["nscans"])} will take about {approx_time * int(p["nscans"])/60:.1f} hours'
@@ -1399,14 +1412,20 @@ def howlong(inifile=None, interactive=True, **kwargs):
                 continue
             if k in ('npoints', 'dwell', 'delay', 'inttime', 'channelcut', 'bothways'):
                 continue
+            if k in ('url', 'cif', 'doi', 'usbstick', 'rockingcurve', 'ththth', 'shutter') and getattr(BMMuser, k) is False:
+                continue
             addition = '      %-13s : %-50s\n' % (k,v)
             bt = bt + addition.rstrip() + '\n'
         for k in ('post_webcam', 'post_anacam', 'post_usbcam1', 'post_usbcam2', 'post_xrf', 'post_cam8', 'post_cam9'):
-            addition = '      %-13s : %-50s\n' % (k,getattr(user_ns['BMMuser'], k))
-            bt = bt + addition.rstrip() + '\n'
+            if getattr(BMMuser, k) is True:
+                addition = '      %-13s : %-50s\n' % (k,getattr(BMMuser, k))
+                bt = bt + addition.rstrip() + '\n'
             
         boxedtext(bt, title='Control file contents', color='cyan')
         print(text)
+        outfile = os.path.join(p['folder'], "%s.%3.3d" % (p['filename'], p['start']))
+        print('\nFirst data file to be written to "%s"' % outfile)
+        
     else:
         return(inifile, text)
 
@@ -1421,7 +1440,6 @@ def xafs_grid(inifile=None, **kwargs):
     ## user input, find and parse the INI file
     ## try inifile as given then workspace + inifile
     ## this allows something like RE(xafs('myscan.ini')) -- short 'n' sweet
-    BMMuser = user_ns['BMMuser']
     if inifile is None:
         inifile = present_options('ini')
     if inifile is None:
@@ -1432,7 +1450,7 @@ def xafs_grid(inifile=None, **kwargs):
     if not os.path.isfile(inifile):
         inifile = os.path.join(BMMuser.workspace, inifile)
         if not os.path.isfile(inifile):
-            warning_msg('\n%s does not exist!  Bailing out....\n' % orig)
+            warning_msg(f'\nINI file {iniile} does not exist!  Bailing out....\n')
             return(orig, -1)
     bold_msg('reading ini file: %s' % inifile)
     (p, f) = scan_metadata(inifile=inifile, **kwargs)
