@@ -669,15 +669,19 @@ def xafs(inifile=None, **kwargs):
             for (k,v) in p.items():
                 if k in ('bounds', 'bounds_given', 'steps', 'times'):
                     continue
-                if k in ('npoints', 'dwell', 'delay', 'inttime', 'channelcut', 'bothways'):
+                if k in ('npoints', 'dwell', 'delay', 'inttime', 'energy', 'channelcut', 'lims', 'htmlpage', 'snapshots'):
                     continue
-                if k in ('url', 'doi', 'cif'):
+                if k in ('url', 'cif', 'doi', 'usbstick', 'rockingcurve', 'ththth', 'shutter', 'bothways') and p[k] is False:
                     continue
                 addition = '      %-13s : %-50s\n' % (k,v)
                 text = text + addition.rstrip() + '\n'
             for k in ('post_webcam', 'post_anacam', 'post_usbcam1', 'post_usbcam2', 'post_xrf', 'post_cam8', 'post_cam9'):
-                addition = '      %-13s : %-50s\n' % (k,getattr(BMMuser, k))
-                text = text + addition.rstrip() + '\n'
+                if getattr(BMMuser, k) is True:
+                    addition = '      %-13s : %-50s\n' % (k,p[k])
+                    text = text + addition.rstrip() + '\n'
+            if k in ('channelcut', 'lims', 'htmlpage', 'snapshots') and p[k] is False:
+                addition = '      %-13s : %-50s\n' % (k,p[k])
+                bt = bt + addition.rstrip() + '\n'
             boxedtext(text, title='How does this look?', color='green')
 
             outfile = os.path.join(p['folder'], "%s.%3.3d" % (p['filename'], p['start']))
@@ -1410,17 +1414,20 @@ def howlong(inifile=None, interactive=True, verbose=False, **kwargs):
         for (k,v) in p.items():
             if k in ('bounds', 'bounds_given', 'steps', 'times'):
                 continue
-            if k in ('npoints', 'dwell', 'delay', 'inttime', 'channelcut', 'bothways'):
+            if k in ('npoints', 'dwell', 'delay', 'inttime', 'energy', 'channelcut', 'lims', 'htmlpage', 'snapshots'):
                 continue
-            if k in ('url', 'cif', 'doi', 'usbstick', 'rockingcurve', 'ththth', 'shutter') and getattr(BMMuser, k) is False:
+            if k in ('url', 'cif', 'doi', 'usbstick', 'rockingcurve', 'ththth', 'shutter', 'bothways' ) and p[k] is False:
                 continue
             addition = '      %-13s : %-50s\n' % (k,v)
             bt = bt + addition.rstrip() + '\n'
         for k in ('post_webcam', 'post_anacam', 'post_usbcam1', 'post_usbcam2', 'post_xrf', 'post_cam8', 'post_cam9'):
             if getattr(BMMuser, k) is True:
-                addition = '      %-13s : %-50s\n' % (k,getattr(BMMuser, k))
+                addition = '      %-13s : %-50s\n' % (k,p[k])
                 bt = bt + addition.rstrip() + '\n'
-            
+        if k in ('channelcut', 'lims', 'htmlpage', 'snapshots') and p[k] is False:
+            addition = '      %-13s : %-50s\n' % (k,p[k])
+            bt = bt + addition.rstrip() + '\n'
+                
         boxedtext(bt, title='Control file contents', color='cyan')
         print(text)
         outfile = os.path.join(p['folder'], "%s.%3.3d" % (p['filename'], p['start']))

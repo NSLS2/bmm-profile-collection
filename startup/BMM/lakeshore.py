@@ -6,6 +6,7 @@ from ophyd.areadetector.base import EpicsSignalWithRBV
 from ophyd.sim import FakeEpicsSignal
 
 from bmm_tools.tools.messages import *  # error_msg et al. + boxedtext
+from bmm_tools.devices.busy import Busy
 
 from BMM import user_ns as user_ns_module
 user_ns = vars(user_ns_module)
@@ -92,8 +93,7 @@ class LakeShore(PVPositioner):
 
     # a sort of temperature deadband, don't even try to change
     # temperature if already within this amount.
-    deadband = 3.0
-    
+    deadband = 1.5    
     
     # Utility signals/PVs
     # read_pid = Cpt(EpicsSignal, 'READ_PID')
@@ -132,6 +132,15 @@ class LakeShore(PVPositioner):
     # read_rdat_scalc = Cpt(EpicsSignal, 'READ_RDAT_SCALC')
     # set_ramp = Cpt(EpicsSignal, 'SET_RAMP')
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        ## update the IOC display once per second
+        self.temp_scan_rate.put(6)
+        self.ctrl_scan_rate.put(6)
+        ## 20 K/minute ramp rate as the default
+        self.ramp_rate.put(20)
+        
+    
     def level(self, value):
         '''Return the proper integer (0 - 3) for the requested power level:
         1 = "low" or "100 mA"
@@ -181,9 +190,9 @@ class LakeShore(PVPositioner):
         setpoint.
 
         '''
-        if abs(self.readback.get() - target) < self.deadband:
+        if abs(self.readback.get() - target) < self.deadband+0.1:
             warning_msg(f'Requested temperature target is within the temperature deadband, {self.deadband}K')
-            warning_msg('Not attempting to change temperature.')
+            warning_msg('Not attempting to change temperature.  Settling for 10 seconds.')
             yield from mv(user_ns['busy'], 10)
         else:
             yield from mv(self.setpoint, target)
@@ -218,6 +227,7 @@ class LakeShore(PVPositioner):
         text += f'Settling time: {self.settle_time} seconds\n\n'
         yesno = 'yes' if lakeshore_done_flag.get() == 1 else 'no'
         text += f'Resting at setpoint: {yesno}\n\n'
+        text += f'Ramp rate = {self.ramp_rate.get()}\n'
         text += f'(scan rate = {self.temp_scan_rate.describe()["LakeShore 331_temp_scan_rate"]["enum_strs"][self.temp_scan_rate.get()]})\n'
         
         boxedtext(text, title='Lakeshore 331', color='green')

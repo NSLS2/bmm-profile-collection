@@ -649,10 +649,6 @@ if WITH_LAKESHORE:
     run_report('\tLakeShore 331 controller')
     from BMM.lakeshore import LakeShore, LakeShoreMacroBuilder
     lakeshore = LakeShore('XF:06BM-BI{LS:331-1}:', name='LakeShore 331', egu='K', settle_time=10, limits=(5,400.0))
-    ## 1 second updates on scan and ctrl
-    lakeshore.temp_scan_rate.put(6)
-    lakeshore.ctrl_scan_rate.put(6)
-    lakeshore.ramp_rate.put(20)
 
     lsmb = LakeShoreMacroBuilder()
     lsmb.description = 'the LakeShore 331 temperature controller'
