@@ -51,7 +51,7 @@ blop = { git = "https://github.com/bluesky/blop", branch = "main", extras = [
   "cpu",
 ] }
 #XASDenoise = { git = "https://github.com/tomasaidukas/XASDenoise", branch = "main" }
-bmm_tools = { path = "/home/xf06bm/.ipython/bmm_tools/", editable = true }
+bmm_tools = { git = "https://github.com/NSLS2/bmm_tools.git", branch = "main" }
 
 [feature.terminal.dependencies]
 nslsii = "==0.13.1"
